@@ -46,7 +46,10 @@ svg.lucide.ic-lg { width:22px; height:22px; } svg.lucide.ic-xl { width:26px; hei
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .appbar,.bottomnav,.sheet,.stories{ backdrop-filter:blur(26px) saturate(150%); -webkit-backdrop-filter:blur(26px) saturate(150%); } }
 .appbar-esq { display:flex; align-items:center; gap:10px; min-width:0; }
 .appbar-logo img { height:26px; display:block; }
-.brand { font-weight:700; font-size:var(--fs-md); color:var(--white); letter-spacing:-.01em; }
+.brand { font-weight:700; font-size:var(--fs-md); color:var(--white); letter-spacing:-.01em; line-height:1.15; }
+/* slogan da Comunidade — linha própria, inteira, logo abaixo da barra (rola junto com o feed) */
+.slogan { text-align:center; padding:16px 28px 2px; font-family:'Sora',sans-serif; font-weight:500; font-size:var(--fs-sm); line-height:1.5; color:var(--off); text-wrap:balance; }
+.slogan::before { content:""; display:block; width:28px; height:2px; border-radius:2px; background:linear-gradient(90deg,var(--gold-light),var(--gold)); margin:0 auto 10px; }
 .appbar-btn { width:40px; height:40px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.18s; text-decoration:none; }
 .appbar-btn:hover { color:var(--gold); border-color:var(--gold-mid); }
 
@@ -266,6 +269,8 @@ body.restrito .app { padding-bottom:24px; }
     </div>
     <a class="appbar-btn" href="/meu-projeto" title="Voltar ao meu projeto" aria-label="Voltar ao meu projeto"><i data-lucide="layout-grid"></i></a>
   </header>
+
+  <p class="slogan">Todo Guider está em algum ponto do mesmo caminho.</p>
 
   <!-- VIEW: FEED -->
   <section class="view" id="view-feed">
