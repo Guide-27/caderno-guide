@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Demonstração — Comunidade Guide</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Sora:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══ Comunidade Guide — app social. Paleta e fontes do painel (identidade
+   Guide: dourado/âmbar + cinzas quentes, liquid glass). ═══ */
+:root {
+  --black:#08080a; --gold:#C9A227; --gold-light:#e2b93b;
+  --gold-dim:rgba(201,162,39,0.10); --gold-mid:rgba(201,162,39,0.24); --gold-soft:rgba(201,162,39,0.06);
+  --white:#f5f4f0; --off:#e0ddd6; --muted:#9c988c; --muted2:#6b6658;
+  --surface:rgba(22,19,14,0.78);        /* superfície sólida dos cards (app) */
+  --surface-2:rgba(30,26,19,0.72);
+  --glass:rgba(28,24,17,0.62);          /* chrome flutuante */
+  --border:rgba(201,162,39,0.14); --border2:rgba(255,255,255,0.07);
+  --green:#5cbf84; --red:#DC5A5A; --alerta:#E8853A;
+  --fs-2xs:10px; --fs-xs:11.5px; --fs-sm:12.5px; --fs-base:14px; --fs-md:16px; --fs-lg:19px; --fs-xl:22px; --fs-2xl:26px;
+  --r-sm:12px; --r-md:16px; --r-lg:22px; --r-xl:26px; --r-pill:999px;
+  --col:appmax; --colw:min(500px, 100vw);
+  --nav-h:66px;
+}
+* { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+html,body { background:var(--black); color:var(--off); font-family:'Outfit',sans-serif; font-weight:300; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+h1,h2,h3,.nome,.sheet-titulo,.tpl-nome,.perfil-nome,.vazio-titulo,.secao-titulo,.brand { font-family:'Sora',sans-serif; }
+.serif { font-family:'Cormorant Garamond',serif; }
+button { font-family:inherit; color:inherit; cursor:pointer; }
+svg.lucide { display:inline-block; vertical-align:-3px; stroke-width:1.8; width:18px; height:18px; }
+svg.lucide.ic-sm { width:14px; height:14px; } svg.lucide.ic-md { width:18px; height:18px; }
+svg.lucide.ic-lg { width:22px; height:22px; } svg.lucide.ic-xl { width:26px; height:26px; }
+
+/* fundo líquido dourado (mesmo do painel) */
+.bg-gradient { position:fixed; inset:0; z-index:0; background:url('/assets/bg-fluid.jpg') center/cover no-repeat; background-color:#0c0b09; }
+.bg-breath { position:fixed; inset:0; z-index:0; background:rgba(8,8,10,0.58); }
+.noise { position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.022; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); background-size:200px; }
+
+/* ── COLUNA DO APP (celular centralizado no desktop) ── */
+.app { position:relative; z-index:2; width:var(--colw); margin:0 auto; min-height:100dvh; padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 20px); }
+@media (min-width:520px){ .app { box-shadow:0 0 80px rgba(0,0,0,0.5); } }
+
+/* ── APP BAR ── */
+.appbar { position:sticky; top:0; z-index:60; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:calc(env(safe-area-inset-top) + 10px) 16px 10px; background:var(--glass); border-bottom:1px solid var(--border2); }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .appbar,.bottomnav,.sheet,.stories{ backdrop-filter:blur(26px) saturate(150%); -webkit-backdrop-filter:blur(26px) saturate(150%); } }
+.appbar-esq { display:flex; align-items:center; gap:10px; min-width:0; }
+.appbar-logo img { height:26px; display:block; }
+.brand { font-weight:700; font-size:var(--fs-md); color:var(--white); letter-spacing:-.01em; }
+.appbar-btn { width:40px; height:40px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.18s; text-decoration:none; }
+.appbar-btn:hover { color:var(--gold); border-color:var(--gold-mid); }
+
+/* ── STORIES (fases) ── */
+.stories { position:sticky; top:var(--appbar-h,62px); z-index:50; display:flex; gap:14px; overflow-x:auto; padding:14px 16px; scrollbar-width:none; background:linear-gradient(to bottom, var(--glass), transparent); }
+.stories::-webkit-scrollbar { display:none; }
+.story { flex-shrink:0; display:flex; flex-direction:column; align-items:center; gap:6px; width:60px; background:none; border:none; }
+.story-anel { width:56px; height:56px; border-radius:var(--r-pill); padding:2px; background:var(--border2); display:flex; align-items:center; justify-content:center; transition:.2s; }
+.story[aria-pressed="true"] .story-anel { background:linear-gradient(140deg, var(--gold-light), var(--gold)); }
+.story-ic { width:100%; height:100%; border-radius:var(--r-pill); background:#141109; display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.2s; }
+.story[aria-pressed="true"] .story-ic { color:var(--gold-light); }
+.story-nome { font-size:var(--fs-2xs); color:var(--muted); white-space:nowrap; letter-spacing:.01em; }
+.story[aria-pressed="true"] .story-nome { color:var(--off); font-weight:500; }
+
+/* ── VIEWS ── */
+.view { padding:8px 12px 0; }
+.view[hidden] { display:none; }
+.secao-cabecalho { padding:14px 6px 4px; }
+.secao-titulo { font-size:var(--fs-xl); font-weight:600; color:var(--white); }
+.secao-sub { font-size:var(--fs-sm); color:var(--muted); margin-top:4px; line-height:1.5; }
+
+/* ── FEED / POSTS ── */
+.feed { display:flex; flex-direction:column; gap:12px; padding-top:8px; }
+.post { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-lg); overflow:hidden; }
+.post-topo { display:flex; align-items:center; gap:11px; padding:14px 14px 0; }
+.avatar { width:44px; height:44px; border-radius:var(--r-pill); flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden;
+  background:radial-gradient(circle at 30% 25%, rgba(201,162,39,0.28), rgba(201,162,39,0.06)); border:1px solid var(--gold-mid); color:var(--gold-light); font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-base); }
+.avatar img { width:100%; height:100%; object-fit:cover; }
+.avatar.guide { background:radial-gradient(circle at 30% 25%, rgba(201,162,39,0.4), rgba(201,162,39,0.1)); }
+.post-ident { min-width:0; flex:1; }
+.nome { font-size:var(--fs-base); font-weight:600; color:var(--white); display:flex; align-items:center; gap:5px; }
+.nome .selo { color:var(--gold); display:inline-flex; }
+.badge-guide { font-size:var(--fs-2xs); font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:#1a1509; background:linear-gradient(140deg,var(--gold-light),var(--gold)); border-radius:var(--r-pill); padding:2px 8px; }
+.post-sub { font-size:var(--fs-xs); color:var(--muted); margin-top:2px; display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+.tag { display:inline-flex; align-items:center; gap:4px; font-size:var(--fs-2xs); color:var(--off); background:var(--surface-2); border:1px solid var(--border2); border-radius:var(--r-pill); padding:2px 8px; }
+.tag.fase { color:var(--gold-light); border-color:var(--gold-mid); background:var(--gold-soft); }
+.post-hora { margin-left:auto; font-size:var(--fs-xs); color:var(--muted2); white-space:nowrap; }
+.post-conteudo { padding:12px 14px 0; }
+.rot-tipo { font-size:var(--fs-2xs); font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); display:flex; align-items:center; gap:6px; margin-bottom:7px; }
+.corpo { font-size:var(--fs-base); color:var(--off); line-height:1.6; word-wrap:break-word; }
+.corpo p { margin:5px 0; } .corpo strong { color:var(--white); font-weight:500; }
+.rotulo-campo { font-size:var(--fs-2xs); text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin-top:11px; margin-bottom:2px; }
+.midia { margin:12px 0 0; background:#0d0b07; }
+.midia img { display:block; width:100%; max-height:70vh; object-fit:cover; }
+.eixos { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.eixo { background:var(--surface-2); border:1px solid var(--border2); border-radius:var(--r-sm); padding:8px 10px; }
+.eixo-nome { font-size:var(--fs-2xs); text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+.eixo-star { color:var(--gold); font-size:var(--fs-sm); margin-top:2px; letter-spacing:2px; }
+.link-ext { display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-size:var(--fs-sm); color:var(--gold-light); text-decoration:none; border:1px solid var(--gold-mid); border-radius:var(--r-pill); padding:8px 15px; }
+.destaque-obra { font-size:var(--fs-xs); color:var(--gold); display:inline-flex; align-items:center; gap:5px; margin-top:10px; }
+.resolvido { display:inline-flex; align-items:center; gap:5px; font-size:var(--fs-2xs); font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--green); margin-left:auto; }
+
+/* ── AÇÕES (reações app-like em ícone) ── */
+.acoes { display:flex; align-items:center; gap:4px; padding:6px 8px 8px; margin-top:12px; }
+.reacao { display:inline-flex; align-items:center; gap:6px; background:none; border:none; border-radius:var(--r-pill); padding:9px 11px; color:var(--muted); font-size:var(--fs-sm); transition:.15s; }
+.reacao:hover { color:var(--off); background:var(--surface-2); }
+.reacao[aria-pressed="true"] { color:var(--gold-light); }
+.reacao[aria-pressed="true"] svg { fill:rgba(201,162,39,0.22); }
+.reacao .cnt { font-variant-numeric:tabular-nums; font-size:var(--fs-xs); }
+.acao-com { margin-left:auto; }
+
+/* ── COMENTÁRIOS ── */
+.comentarios { padding:2px 14px 14px; border-top:1px solid var(--border2); margin-top:2px; }
+.coment { display:flex; gap:9px; margin-top:12px; }
+.coment-av { width:30px; height:30px; border-radius:var(--r-pill); flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--gold-soft); border:1px solid var(--gold-mid); color:var(--gold-light); font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-xs); overflow:hidden; }
+.coment-av img { width:100%; height:100%; object-fit:cover; }
+.coment-b { min-width:0; background:var(--surface-2); border-radius:var(--r-md); padding:8px 12px; flex:1; }
+.coment-nome { font-size:var(--fs-xs); font-weight:600; color:var(--white); }
+.coment-txt { font-size:var(--fs-sm); color:var(--off); line-height:1.5; margin-top:2px; word-wrap:break-word; }
+.coment-data { font-size:var(--fs-2xs); color:var(--muted2); margin-top:3px; }
+.coment-form { display:flex; gap:8px; margin-top:12px; }
+.coment-input { flex:1; background:var(--surface-2); border:1px solid var(--border2); border-radius:var(--r-pill); padding:10px 15px; color:var(--off); font-family:inherit; font-size:var(--fs-sm); }
+.coment-input:focus { outline:none; border-color:var(--gold-mid); }
+.coment-enviar { width:42px; border-radius:var(--r-pill); background:var(--gold-dim); border:1px solid var(--gold-mid); display:flex; align-items:center; justify-content:center; color:var(--gold-light); }
+
+/* ── ESTADO VAZIO ── */
+.vazio { text-align:center; padding:48px 26px; }
+.vazio-ic { width:60px; height:60px; border-radius:var(--r-pill); background:var(--gold-dim); border:1px solid var(--gold-mid); display:inline-flex; align-items:center; justify-content:center; color:var(--gold); margin-bottom:16px; }
+.vazio-titulo { font-size:var(--fs-lg); font-weight:600; color:var(--white); }
+.vazio-sub { font-size:var(--fs-base); color:var(--off); line-height:1.6; margin-top:9px; max-width:38ch; margin-inline:auto; }
+.vazio-cta { margin-top:18px; display:inline-flex; align-items:center; gap:8px; background:var(--gold); color:#1a1509; border:none; border-radius:var(--r-pill); padding:12px 22px; font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-sm); }
+
+/* ── PERFIL ── */
+.perfil-topo { display:flex; align-items:center; gap:16px; padding:18px 8px; }
+.perfil-av { width:78px; height:78px; border-radius:var(--r-pill); flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden; background:radial-gradient(circle at 30% 25%, rgba(201,162,39,0.32), rgba(201,162,39,0.06)); border:2px solid var(--gold-mid); color:var(--gold-light); font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-2xl); }
+.perfil-av img { width:100%; height:100%; object-fit:cover; }
+.perfil-nome { font-size:var(--fs-xl); font-weight:600; color:var(--white); display:flex; align-items:center; gap:6px; }
+.perfil-meta { font-size:var(--fs-sm); color:var(--muted); margin-top:5px; display:flex; gap:8px; flex-wrap:wrap; }
+
+/* ── SKELETON ── */
+.sk { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-lg); padding:16px; }
+.sk-l { height:12px; border-radius:6px; background:linear-gradient(90deg,rgba(255,255,255,0.04),rgba(255,255,255,0.09),rgba(255,255,255,0.04)); background-size:200% 100%; animation:sh 1.4s infinite; margin-bottom:10px; }
+@keyframes sh { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+@media (prefers-reduced-motion:reduce){ .sk-l{ animation:none; } }
+
+/* ── BOTTOM NAV ── */
+.bottomnav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:var(--colw); z-index:70;
+  display:grid; grid-template-columns:repeat(4,1fr); align-items:center; height:calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom:env(safe-area-inset-bottom); background:var(--glass); border-top:1px solid var(--border2); }
+.nav-item { display:flex; flex-direction:column; align-items:center; gap:3px; background:none; border:none; color:var(--muted); font-size:9.5px; letter-spacing:.02em; padding:8px 0; transition:.16s; }
+.nav-item svg { width:22px; height:22px; stroke-width:1.7; }
+.nav-item[aria-current="page"] { color:var(--gold-light); }
+.nav-pub { align-self:stretch; justify-content:flex-end; padding:0 0 13px; gap:2px; }
+.nav-pub .pub-btn { width:52px; height:52px; border-radius:var(--r-pill); background:linear-gradient(140deg,var(--gold-light),var(--gold)); color:#1a1509; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 20px rgba(201,162,39,0.35); transform:translateY(-4px); border:3px solid #141109; }
+.nav-pub .pub-btn svg { width:24px; height:24px; stroke-width:2.2; }
+.nav-pub > span:last-child { color:var(--gold-light); }
+
+/* ── BOTTOM SHEET (publicar) ── */
+.sheet-overlay { position:fixed; inset:0; z-index:80; background:rgba(6,6,9,0.6); opacity:0; pointer-events:none; transition:opacity .25s; }
+.sheet-overlay.on { opacity:1; pointer-events:auto; }
+.sheet { position:fixed; bottom:0; left:50%; transform:translateX(-50%) translateY(100%); width:var(--colw); max-height:92dvh; z-index:81;
+  background:var(--glass); border:1px solid var(--border2); border-bottom:none; border-radius:var(--r-xl) var(--r-xl) 0 0; transition:transform .3s cubic-bezier(.22,.9,.32,1); display:flex; flex-direction:column; }
+.sheet.on { transform:translateX(-50%) translateY(0); }
+@media (prefers-reduced-motion:reduce){ .sheet{ transition:none; } }
+.sheet-grip { width:38px; height:4px; border-radius:2px; background:var(--border2); margin:10px auto 4px; flex-shrink:0; }
+.sheet-head { display:flex; align-items:center; gap:12px; padding:6px 18px 12px; }
+.sheet-back { width:34px; height:34px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:none; align-items:center; justify-content:center; color:var(--muted); }
+.sheet-back.on { display:flex; }
+.sheet-titulo { font-size:var(--fs-lg); font-weight:600; color:var(--white); flex:1; }
+.sheet-fechar { width:34px; height:34px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); }
+.sheet-body { overflow-y:auto; padding:4px 18px calc(env(safe-area-inset-bottom) + 22px); }
+
+/* tiles de template */
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+.tile { display:flex; flex-direction:column; align-items:flex-start; gap:10px; text-align:left; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-md); padding:15px; transition:.16s; }
+.tile:hover { border-color:var(--gold-mid); background:var(--surface-2); }
+.tile-ic { width:38px; height:38px; border-radius:var(--r-sm); background:var(--gold-dim); border:1px solid var(--gold-mid); display:flex; align-items:center; justify-content:center; color:var(--gold); }
+.tpl-nome { font-size:var(--fs-sm); font-weight:600; color:var(--white); }
+.tile-desc { font-size:var(--fs-2xs); color:var(--muted); line-height:1.4; }
+
+/* form do composer */
+.campo { margin-bottom:15px; }
+.campo-label { display:block; font-size:var(--fs-xs); font-weight:500; color:var(--off); margin-bottom:7px; }
+.campo-label .opt { color:var(--muted2); font-weight:300; }
+.inp,.txa,.sel { width:100%; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-sm); padding:12px 13px; color:var(--off); font-family:inherit; font-size:var(--fs-base); }
+.txa { resize:vertical; min-height:92px; line-height:1.5; }
+.inp:focus,.txa:focus,.sel:focus { outline:none; border-color:var(--gold-mid); }
+.sel { appearance:none; -webkit-appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%239c988c' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 12px center; padding-right:38px; }
+.contador { font-size:var(--fs-2xs); color:var(--muted2); text-align:right; margin-top:5px; }
+.chips-inline { display:flex; gap:8px; flex-wrap:wrap; }
+.chip-radio { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:8px 15px; color:var(--muted); font-size:var(--fs-sm); }
+.chip-radio[aria-pressed="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
+.estrela-linha { display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--border2); }
+.estrela-linha:last-child { border-bottom:none; }
+.estrela-nome { font-size:var(--fs-sm); color:var(--off); }
+.estrelas { display:flex; gap:4px; }
+.estrela-btn { background:none; border:none; color:var(--muted2); padding:2px; }
+.estrela-btn.on { color:var(--gold); }
+.foto-drop { border:1px dashed var(--border); border-radius:var(--r-md); padding:18px; text-align:center; color:var(--muted); font-size:var(--fs-sm); display:flex; align-items:center; justify-content:center; gap:8px; }
+.foto-drop:hover { border-color:var(--gold-mid); color:var(--off); }
+.foto-prev { margin-top:10px; border-radius:var(--r-md); overflow:hidden; position:relative; }
+.foto-prev img { display:block; width:100%; max-height:240px; object-fit:cover; }
+.foto-x { position:absolute; top:8px; right:8px; width:32px; height:32px; border-radius:var(--r-pill); background:rgba(8,8,10,0.75); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--white); }
+.aviso { display:flex; gap:9px; align-items:flex-start; background:rgba(232,133,58,0.10); border:1px solid rgba(232,133,58,0.32); border-radius:var(--r-sm); padding:11px 13px; font-size:var(--fs-xs); color:var(--off); line-height:1.5; margin-bottom:15px; }
+.aviso svg { color:var(--alerta); flex-shrink:0; margin-top:1px; }
+.publicar-btn { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:var(--gold); color:#1a1509; border:none; border-radius:var(--r-pill); padding:14px; font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-base); }
+.publicar-btn:disabled { opacity:.5; }
+.snapshot-box { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-md); padding:13px; margin-bottom:15px; }
+.snapshot-box p { font-size:var(--fs-sm); color:var(--off); line-height:1.6; }
+
+
+/* ── MENU DO POST (⋯) + lista de ações no sheet ── */
+.post-menu { width:34px; height:34px; border-radius:var(--r-pill); background:none; border:none; color:var(--muted); display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-right:-6px; }
+.post-menu:hover { color:var(--off); background:var(--surface-2); }
+.acao-lista { display:flex; flex-direction:column; gap:8px; }
+.acao-item { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-md); padding:14px 15px; color:var(--off); font-size:var(--fs-base); transition:.15s; }
+.acao-item:hover { border-color:var(--gold-mid); background:var(--surface-2); }
+.acao-item.perigo { color:#ff8f8f; }
+.acao-item.perigo:hover { border-color:rgba(220,90,90,.5); }
+.acao-item small { display:block; color:var(--muted); font-size:var(--fs-xs); margin-top:2px; }
+.confirma-txt { font-size:var(--fs-base); color:var(--off); line-height:1.6; margin-bottom:18px; }
+.btn-par { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.btn-sec { background:var(--surface); color:var(--off); border:1px solid var(--border2); border-radius:var(--r-pill); padding:14px; font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-base); }
+.btn-perigo { background:#DC5A5A; color:#fff; border:none; border-radius:var(--r-pill); padding:14px; font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-base); }
+.btn-perigo:disabled { opacity:.5; }
+.aviso-link { display:inline-flex; align-items:center; gap:6px; margin-top:8px; background:none; border:none; color:var(--gold-light); font-size:var(--fs-xs); text-decoration:underline; text-underline-offset:3px; padding:0; }
+.link-privado { display:flex; align-items:center; gap:10px; width:100%; margin-top:16px; text-align:left; background:var(--gold-soft); border:1px dashed var(--gold-mid); border-radius:var(--r-md); padding:13px 14px; color:var(--off); font-size:var(--fs-sm); line-height:1.4; }
+.link-privado svg { color:var(--gold); flex-shrink:0; }
+
+/* ── moodboard: miniaturas de cor + referências ── */
+.swatches { display:flex; height:34px; border-radius:var(--r-sm); overflow:hidden; border:1px solid var(--border2); margin-top:6px; }
+.swatches div { flex:1; }
+.mb-nome { font-size:var(--fs-sm); color:var(--off); margin-top:7px; }
+.mb-selos { display:flex; flex-wrap:wrap; gap:6px; margin-top:7px; }
+.mb-refs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:12px; border-radius:var(--r-md); overflow:hidden; }
+.mb-refs img { display:block; width:100%; aspect-ratio:1; object-fit:cover; background:#0d0b07; }
+.mb-refs.um { grid-template-columns:1fr; } .mb-refs.um img { aspect-ratio:16/10; }
+
+/* ── comentário: apagar ── */
+.coment-rodape { display:flex; align-items:center; gap:10px; margin-top:3px; }
+.coment-del { background:none; border:none; color:var(--muted2); font-size:var(--fs-2xs); text-decoration:underline; text-underline-offset:2px; padding:0; }
+.coment-del:hover { color:#ff8f8f; }
+
+/* ── acesso restrito (sem plano / sem conta de cliente / ainda em preparo) ── */
+body.restrito .bottomnav, body.restrito .stories { display:none; }
+body.restrito .app { padding-bottom:24px; }
+
+/* ── TOAST ── */
+.toast { position:fixed; bottom:calc(var(--nav-h) + 18px); left:50%; transform:translateX(-50%) translateY(16px); z-index:200; display:flex; align-items:center; gap:9px;
+  background:rgba(26,22,15,0.97); border:1px solid var(--border); border-radius:var(--r-pill); padding:12px 20px; color:var(--white); font-size:var(--fs-sm); box-shadow:0 12px 40px rgba(0,0,0,0.5); opacity:0; pointer-events:none; transition:.3s; }
+.toast svg { color:var(--gold); }
+.toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+<div class="bg-breath"></div>
+<div class="noise"></div>
+
+<div class="app">
+  <div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;letter-spacing:.02em">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
+  <header class="appbar">
+    <div class="appbar-esq">
+      <span class="appbar-logo"><img src="/assets/logo-guide.svg" alt="Guide"></span>
+      <span class="brand">Comunidade</span>
+    </div>
+    <a class="appbar-btn" href="#" title="Voltar ao meu projeto" aria-label="Voltar ao meu projeto"><i data-lucide="layout-grid"></i></a>
+  </header>
+
+  <!-- VIEW: FEED -->
+  <section class="view" id="view-feed">
+    <nav class="stories" id="stories" aria-label="Filtrar por fase"></nav>
+    <div class="feed" id="feed" aria-live="polite"></div>
+  </section>
+
+  <!-- VIEW: EXPLORAR -->
+  <section class="view" id="view-explorar" hidden>
+    <div class="secao-cabecalho">
+      <div class="secao-titulo">Indicações de confiança</div>
+      <p class="secao-sub">Fornecedores e produtos que outros Guiders aprovaram na prática.</p>
+    </div>
+    <div class="feed" id="feed-explorar" aria-live="polite"></div>
+  </section>
+
+  <!-- VIEW: PERFIL -->
+  <section class="view" id="view-perfil" hidden>
+    <div id="perfil-topo"></div>
+    <div class="secao-cabecalho"><div class="secao-titulo" style="font-size:var(--fs-md)">Minhas publicações</div></div>
+    <div class="feed" id="feed-perfil" aria-live="polite"></div>
+  </section>
+</div>
+
+<nav class="bottomnav" aria-label="Navegação">
+  <button class="nav-item" data-view="feed" aria-current="page"><i data-lucide="home"></i><span>Início</span></button>
+  <button class="nav-item" data-view="explorar"><i data-lucide="compass"></i><span>Explorar</span></button>
+  <button class="nav-item nav-pub" id="btn-publicar"><span class="pub-btn"><i data-lucide="plus"></i></span><span>Publicar</span></button>
+  <button class="nav-item" data-view="perfil"><i data-lucide="user"></i><span>Perfil</span></button>
+</nav>
+
+<div class="sheet-overlay" id="sheet-overlay"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Publicar">
+  <div class="sheet-grip"></div>
+  <div class="sheet-head">
+    <button class="sheet-back" id="sheet-back" aria-label="Voltar"><i data-lucide="arrow-left" class="ic-sm"></i></button>
+    <div class="sheet-titulo" id="sheet-titulo">Compartilhar</div>
+    <button class="sheet-fechar" id="sheet-fechar" aria-label="Fechar"><i data-lucide="x" class="ic-sm"></i></button>
+  </div>
+  <div class="sheet-body" id="sheet-body"></div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script><script>
+/* ==== PREVIEW: banco de mentira em memória (NÃO é a tela real) ==== */
+(function(){
+  const Q=new URLSearchParams(location.search);
+  const ME='demo-id', agora=Date.now(), h=3600e3, d=86400e3;
+  const iso=(ms)=>new Date(agora-ms).toISOString();
+  const db={
+    comunidade_perfis:[
+      {user_id:ME,projeto_id:'prj1',tipo:Q.has('guide')?'guide':'guider',nome:'Lucas T.',foto_url:null,selo_verificado:true},
+      {user_id:'u-guide',tipo:'guide',nome:'Guide',selo_verificado:true},
+      {user_id:'u-marina',tipo:'guider',nome:'Marina Alves',selo_verificado:true},
+      {user_id:'u-rafael',tipo:'guider',nome:'Rafael Souza',selo_verificado:true},
+      {user_id:'u-camila',tipo:'guider',nome:'Camila R.',selo_verificado:true},
+    ],
+    comunidade_fornecedores:[{id:'f1',nome:'Marcenaria Alfa',categoria:'Marcenaria',contato:'@marcenaria.alfa',regiao:'Zona Sul, SP'}],
+    comunidade_produtos:[{id:'pr1',nome:'Luminária de trilho preta',loja:'mercado_livre',categoria:'Iluminação',link:'https://exemplo.com'}],
+    comunidade_posts:[
+      {id:'p1',autor_user_id:'u-guide',tipo:'experiencia_guide',autor_tipo:'guide',criado_em:iso(1*h),status:'publicado',conteudo:{antes:'Perdida, com medo de errar em decisões caras.',ajudou:'Ter alguém traduzindo cada etapa e decidindo comigo, sem pressa.'}},
+      {id:'p2',autor_user_id:'u-marina',tipo:'dica',autor_tipo:'guider',criado_em:iso(2*h),status:'publicado',fase:'vistoria',empreendimento:'Reserva Parque',conteudo:{texto:'Fotografe cada parede antes de fechar o gesso. Vira um mapa dos pontos elétricos pra vida toda.',categoria:'Vistoria'}},
+      {id:'p3',autor_user_id:ME,tipo:'pergunta',autor_tipo:'guider',criado_em:iso(5*h),status:'publicado',fase:'agi',empreendimento:'Reserva Parque',resolvido:false,conteudo:{texto:'Quanto tempo levou entre a AGI e o início da obra de vocês?'}},
+      {id:'p4',autor_user_id:'u-rafael',tipo:'fornecedor',autor_tipo:'guider',criado_em:iso(2*d),status:'publicado',fase:'obra',empreendimento:'Reserva Parque',fornecedor_id:'f1',conteudo:{texto:'Prazo cumprido à risca e acabamento impecável.',eixos:{prazo:5,qualidade:5,preco:4,comunicacao:5},trabalhou_empreendimento:'Sim'}},
+      {id:'p5',autor_user_id:'u-camila',tipo:'moodboard',autor_tipo:'guider',criado_em:iso(3*d),status:'publicado',fase:'morando',empreendimento:'Jardins do Vale',conteudo:{texto:'Aconchego com muita luz natural.',snapshot:{estilos:['Japandi','Minimalista'],paleta:{nome:'Noite clara',cores:['#181818','#303030','#c8a227','#f0ece0']},sensacoes:['Acolhimento','Serenidade'],refs:['assets/o-que-voce-sonhou/genericas/microespacos-abre-1682099953022_v2_450x600.jpg','assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp']}}},
+      {id:'p6',autor_user_id:'u-camila',tipo:'moodboard',autor_tipo:'guider',criado_em:iso(4*d),status:'publicado',fase:'chaves',empreendimento:'Jardins do Vale',conteudo:{snapshot:{estilo:'classico-moderno',paleta:'neblina'}}},
+    ],
+    comunidade_reacoes:[{post_id:'p2',user_id:'x',tipo_reacao:'ajudou'},{post_id:'p2',user_id:'y',tipo_reacao:'ajudou'},{post_id:'p2',user_id:ME,tipo_reacao:'salvei'},{post_id:'p1',user_id:'z',tipo_reacao:'inspirou'}],
+    comunidade_comentarios:[{id:'c1',post_id:'p3',autor_user_id:'u-rafael',texto:'No nosso prédio foram uns 45 dias.',criado_em:iso(4*h)},{id:'c2',post_id:'p2',autor_user_id:ME,texto:'Ótima dica!',criado_em:iso(1*h)}],
+    comunidade_fornecedor_alertas:[],
+    projetos:Q.has('arq')?[]:(Q.has('guide')?[]:[{id:'prj1',email:'voce@guide',nome_cliente:'Lucas Teste',plano:Q.has('semplano')?'':'Completo'}]),
+    briefing_respostas:[{projeto_id:'prj1',dados:{empreendimento:'Reserva Parque',estilo:['japandi','minimalista'],paleta:['noite'],sensacao:['acolhido','em-paz'],_uploads:{'refs-prev':[{url:'assets/o-que-voce-sonhou/genericas/microespacos-abre-1682099953022_v2_450x600.jpg'},{url:'assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp'}]}}}],
+    marcos_pos_chaves:[{projeto_id:'prj1',entrega_chaves_em:'2026-01-01',vistoria_em:'2026-02-01',assembleia_em:'2026-03-01'}],
+  };
+  window.__db=db; let seq=100;
+  const embed=(nome,r)=>{ const o=Object.assign({},r);
+    if(nome==='comunidade_posts'||nome==='comunidade_comentarios'){ o.autor=db.comunidade_perfis.find(p=>p.user_id===r.autor_user_id)||null; }
+    if(nome==='comunidade_posts'){ o.fornecedor=db.comunidade_fornecedores.find(f=>f.id===r.fornecedor_id)||null; o.produto=db.comunidade_produtos.find(f=>f.id===r.produto_id)||null; }
+    return o; };
+  function query(nome){
+    const st={op:'select',payload:null,filters:[],order:null,lim:null,single:null,ret:false};
+    const api=new Proxy({},{get(_,k){
+      if(k==='then') return (res,rej)=>Promise.resolve(run()).then(res,rej);
+      return (...a)=>{ switch(k){
+        case 'select': st.ret=true; break;
+        case 'insert': st.op='insert'; st.payload=a[0]; break;
+        case 'update': st.op='update'; st.payload=a[0]; break;
+        case 'delete': st.op='delete'; break;
+        case 'eq': st.filters.push(r=>r[a[0]]===a[1]); break;
+        case 'in': st.filters.push(r=>a[1].includes(r[a[0]])); break;
+        case 'match': st.filters.push(r=>Object.entries(a[0]).every(([k2,v])=>r[k2]===v)); break;
+        case 'order': if(!st.order) st.order=a; break;
+        case 'limit': st.lim=a[0]; break;
+        case 'maybeSingle': st.single='maybe'; break;
+        case 'single': st.single='one'; break;
+      } return api; };
+    }});
+    function run(){
+      const t=db[nome]||(db[nome]=[]);
+      if(Q.has('nope')&&st.op==='insert'&&nome==='comunidade_perfis') return {data:null,error:{message:'RLS'}};
+      let rows;
+      if(st.op==='insert'){ const arr=[].concat(st.payload).map(p=>Object.assign({id:'n'+(seq++),criado_em:new Date().toISOString(),status:'publicado'},p)); arr.forEach(r=>t.push(r)); rows=arr; }
+      else if(st.op==='update'){ rows=t.filter(r=>st.filters.every(f=>f(r))); rows.forEach(r=>Object.assign(r,st.payload)); }
+      else if(st.op==='delete'){ rows=t.filter(r=>st.filters.every(f=>f(r))); rows.forEach(r=>t.splice(t.indexOf(r),1)); }
+      else { rows=t.filter(r=>st.filters.every(f=>f(r))); if(st.order) rows=rows.slice().sort((a,b)=>String(b[st.order[0]])>String(a[st.order[0]])?(st.order[1]&&st.order[1].ascending===false?1:-1):(st.order[1]&&st.order[1].ascending===false?-1:1)); if(st.lim) rows=rows.slice(0,st.lim); }
+      rows=rows.map(r=>embed(nome,r));
+      if(st.single){ if(st.single==='one'&&!rows.length) return {data:null,error:{message:'0 rows'}}; return {data:rows[0]||null,error:null}; }
+      return {data:rows,error:null};
+    }
+    return api;
+  }
+  const client={ auth:{ getSession:async()=>({data:{session:{user:{id:ME,email:'voce@guide'}}}}), signOut:async()=>({}) }, from:query,
+    storage:{ from:()=>({ upload:async()=>({error:null}), getPublicUrl:()=>({data:{publicUrl:'assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp'}}) }) } };
+  window.supabase={ createClient:()=>client };
+})();
+</script>
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// Comunidade Guide — app social sobre as tabelas comunidade_*
+// ═══════════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://fkbvwcppbjlodtnjrmbw.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZrYnZ3Y3BwYmpsb2R0bmpybWJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4MDk2OTAsImV4cCI6MjA5NTM4NTY5MH0.yjO-PxGPgQrV6dVYK8OjkaaKQWfaVbTrpnl_1qCSjB8';
+const BUCKET = 'projetos-imagens';
+const PAGE = 12;
+// mesmas contas com acesso total do painel (meu-projeto.html)
+const CRIADOR_EMAILS = ['lucas_montre@hotmail.com'];
+const DEMO_EMAIL = 'demo@demo.com';
+
+let sb = null;
+if (window.supabase && window.supabase.createClient) sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+let usuarioAtual = null, projeto = null, meuPerfil = null, ehGuide = false, semPlano = false;
+let meuEmpreendimento = null, minhaFase = null;
+let filtroFase = 'todas';
+let viewAtual = 'feed';
+let feedState = { cursor:null, carregando:false, fim:false };
+let postsPorId = {};   // posts já desenhados (menu ⋯ e "marcar resolvida" usam isso)
+
+function icons() { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); }
+function ic(nome, cls) { return `<i data-lucide="${nome}" class="${cls||''}"></i>`; }
+
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function escParas(s){ return String(s||'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>`<p>${esc(l)}</p>`).join(''); }
+function urlSegura(u){ try{ const x=new URL(String(u),location.href); return (x.protocol==='http:'||x.protocol==='https:')?x.href:''; }catch{ return ''; } }
+
+async function tentar(promessa, fallback){ try{ const {data,error}=await promessa; if(error){ console.warn('Supabase:',error.message||error); return fallback; } return data ?? fallback; }catch(e){ console.warn('Falhou:',e.message||e); return fallback; } }
+
+function toast(msg, icone){ const t=document.getElementById('toast'); t.innerHTML=ic(icone||'check-circle')+`<span>${esc(msg)}</span>`; icons(); t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),3200); }
+
+function formatarData(iso){ if(!iso) return ''; const d=new Date(iso), min=(Date.now()-d)/60000; if(min<1) return 'agora'; if(min<60) return `${Math.floor(min)}min`; if(min<1440) return `${Math.floor(min/60)}h`; const dias=Math.floor(min/1440); if(dias<7) return `${dias}d`; return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.',''); }
+function primeiroNome(n){ return (n||'').trim().split(' ')[0] || 'Guider'; }
+function iniciais(n){ const p=(n||'G').trim().split(' '); return ((p[0]||'')[0]||'G').toUpperCase()+(p.length>1?(p[p.length-1][0]||'').toUpperCase():''); }
+
+const FASES = [
+  { id:'chaves', nome:'Chaves', ic:'key' },
+  { id:'vistoria', nome:'Vistoria', ic:'clipboard-check' },
+  { id:'agi', nome:'AGI', ic:'users-round' },
+  { id:'obra', nome:'Obra', ic:'hard-hat' },
+  { id:'morando', nome:'Morando', ic:'home' },
+];
+const FASE_NOME = Object.fromEntries(FASES.map(f=>[f.id,f.nome]));
+function faseIc(id){ const f=FASES.find(x=>x.id===id); return f?f.ic:'circle'; }
+
+const REACOES = [
+  { id:'ajudou', rot:'Isso me ajudou', ic:'heart' },
+  { id:'salvei', rot:'Salvei', ic:'bookmark' },
+  { id:'forca', rot:'Força na obra', ic:'hand-heart' },
+  { id:'inspirou', rot:'Me inspirou', ic:'sparkles' },
+];
+
+const CATS_DICA=['Vistoria','Obra','Marcenaria','Elétrica/Hidráulica','Documentação','Mudança','Decoração','Outros'];
+const AMBIENTES=['Sala','Cozinha','Quarto','Banheiro','Área externa','Home office','Lavanderia','Outro'];
+const CATS_PRODUTO=['Móveis','Iluminação','Decoração','Utilidades','Materiais','Eletro','Outros'];
+const CATS_FORN=['Marcenaria','Pintura','Elétrica','Hidráulica','Gesso/Drywall','Pedreiro','Vidraçaria','Ar-condicionado','Limpeza','Mudança','Outros'];
+const LOJAS=[['shopee','Shopee'],['mercado_livre','Mercado Livre'],['loja_fisica','Loja física'],['outra','Outra']];
+const EIXOS=[['prazo','Prazo'],['qualidade','Qualidade'],['preco','Preço justo'],['comunicacao','Comunicação']];
+
+const TEMPLATES = {
+  moodboard:{ nome:'O que eu sonhei', ic:'image', umToque:true, desc:'Seu moodboard do briefing, em um toque.' },
+  dica:{ nome:'Uma dica', ic:'lightbulb', desc:'Algo que você aprendeu e ajuda quem vem depois.',
+    campos:[ {key:'texto',tipo:'textarea',label:'Sua dica',ph:'Ex.: fotografe cada parede antes de fechar o gesso.',max:600,req:true},{key:'categoria',tipo:'select',label:'Sobre o quê?',opcoes:CATS_DICA} ] },
+  ideia_criativa:{ nome:'Ideia criativa', ic:'palette', desc:'Uma sacada de projeto que funcionou no seu espaço.',
+    campos:[ {key:'ambiente',tipo:'chips',label:'Qual ambiente?',opcoes:AMBIENTES},{key:'texto',tipo:'textarea',label:'O que resolveu?',ph:'Uma linha basta.',max:280,req:true},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
+  pergunta:{ nome:'Uma pergunta', ic:'help-circle', desc:'Dúvida que só quem já passou responde bem.',
+    campos:[ {key:'texto',tipo:'textarea',label:'Sua pergunta',ph:'Ex.: quanto tempo levou da AGI até a obra?',max:400,req:true},{key:'fase',tipo:'fase',label:'Sobre qual fase?',opt:true},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
+  experiencia_guide:{ nome:'Minha experiência com a Guide', ic:'heart-handshake', desc:'Um relato honesto — do que foi real pra você.',
+    campos:[ {key:'antes',tipo:'textarea',label:'Como você se sentia antes',ph:'Ex.: perdido, com medo de errar.',max:400,req:true},{key:'ajudou',tipo:'textarea',label:'O que mais ajudou',ph:'O que fez diferença de verdade.',max:400,req:true} ] },
+  fornecedor:{ nome:'Recomendar fornecedor', ic:'wrench', desc:'Alguém que fez um bom trabalho e você indicaria.',
+    campos:[ {key:'forn_nome',tipo:'text',label:'Nome / empresa',ph:'Ex.: Marcenaria Alfa',max:120,req:true},{key:'forn_categoria',tipo:'select',label:'Categoria de serviço',opcoes:CATS_FORN},{key:'forn_contato',tipo:'text',label:'Contato',ph:'WhatsApp, @ ou site',max:160,opt:true},{key:'forn_regiao',tipo:'text',label:'Região de atuação',ph:'Ex.: Zona Sul, SP',max:120,opt:true},{key:'trabalhou_empreendimento',tipo:'chips',label:'Trabalhou no seu empreendimento?',opcoes:['Sim','Não']},{key:'eixos',tipo:'estrelas',label:'Como foi?'},{key:'texto',tipo:'text',label:'Recomendação em 1 linha',ph:'O que mais te marcou.',max:160,req:true},{key:'foto',tipo:'foto',label:'Foto do trabalho',opt:true} ],
+    aviso:'Foi uma experiência ruim? Aqui a gente só recomenda quem foi bom — mas você pode contar tudo para a Guide em privado, sem ninguém saber.', avisoLink:true },
+  produto:{ nome:'Recomendar produto', ic:'shopping-bag', desc:'Um achado de móvel, luminária ou material que valeu.',
+    campos:[ {key:'prod_nome',tipo:'text',label:'Produto',ph:'Ex.: Luminária de trilho preta',max:140,req:true},{key:'prod_loja',tipo:'select',label:'Onde comprou?',opcoes:LOJAS.map(l=>l[1])},{key:'prod_categoria',tipo:'select',label:'Categoria',opcoes:CATS_PRODUTO},{key:'prod_link',tipo:'text',label:'Link',ph:'https://...',max:400,opt:true},{key:'texto',tipo:'text',label:'Por que vale?',ph:'Uma linha.',max:200,req:true},{key:'preco_pago',tipo:'text',label:'Preço pago',ph:'Ex.: R$ 189',max:40,opt:true},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
+  // NÃO é um post: aviso privado só para a equipe Guide (tabela comunidade_fornecedor_alertas)
+  alerta:{ nome:'Avisar a Guide em privado', ic:'shield', privado:true, botao:'Enviar em privado', desc:'',
+    campos:[ {key:'forn_nome',tipo:'text',label:'Nome do fornecedor / empresa',ph:'Quem foi?',max:120,req:true},{key:'texto',tipo:'textarea',label:'O que aconteceu?',ph:'Conte do seu jeito. Só a equipe Guide lê.',max:1000,req:true},{key:'eixos',tipo:'estrelas',label:'Como foi? (opcional)'} ],
+    aviso:'Isto fica só entre você e a Guide. Não aparece para nenhum outro Guider e o fornecedor não fica sabendo. Ajuda a gente a cuidar melhor de quem vem depois.' },
+};
+const ORDEM_TILES = ['moodboard','dica','ideia_criativa','pergunta','experiencia_guide','fornecedor','produto'];
+
+// Traduções do briefing → texto humano (mesmos valores do painel, meu-projeto.html)
+const ESTILOS = { minimalista:'Minimalista', contemporaneo:'Contemporâneo', escandinavo:'Escandinavo', industrial:'Industrial', boho:'Boho', 'classico-moderno':'Clássico moderno', japandi:'Japandi', descobrir:'A descobrir juntos' };
+const PALETAS = {
+  neblina:  { nome:'Neblina',         cores:['#f5f4f0','#e8e8e8','#c8d0d8','#b0bcc8'] },
+  areia:    { nome:'Areia e vento',   cores:['#f0e8d8','#e0d0b8','#c8b090','#b09070'] },
+  floresta: { nome:'Floresta urbana', cores:['#708060','#506840','#383828','#202818'] },
+  terra:    { nome:'Terra quente',    cores:['#c87850','#b06040','#d09060','#e8d8c0'] },
+  mar:      { nome:'Mar profundo',    cores:['#1a2a4a','#2a4060','#4a8090','#c8a840'] },
+  noite:    { nome:'Noite clara',     cores:['#181818','#303030','#c8a227','#f0ece0'] },
+  flor:     { nome:'Flor de inverno', cores:['#e0c0b8','#b0c0a8','#d8c0b0','#f8f0e8'] },
+};
+const SENSACOES = { acolhido:'Acolhimento', revigorado:'Renovação', 'em-paz':'Serenidade', inspirado:'Inspiração', orgulhoso:'Orgulho', livre:'Liberdade', vivo:'Vitalidade', aconchegante:'Aconchego' };
+function comoLista(v){ return Array.isArray(v) ? v : (v || v === 0 ? [v] : []); }
+function corValida(c){ return /^#[0-9a-f]{3,8}$/i.test(String(c||'')); }
+
+// Peça "O que eu sonhei": referências + paleta + estilo + sensações (também lê posts antigos em texto simples)
+function moodboardHTML(m){
+  m=m||{};
+  const est=comoLista(m.estilos||m.estilo).filter(Boolean).map(String);
+  const pal=(m.paleta && typeof m.paleta==='object') ? m.paleta : null;
+  const palTxt=typeof m.paleta==='string' ? m.paleta : '';
+  const sens=comoLista(m.sensacoes).filter(Boolean).map(String);
+  const refs=comoLista(m.refs).map(urlSegura).filter(Boolean).slice(0,4);
+  let h='';
+  if(refs.length) h+=`<div class="mb-refs ${refs.length===1?'um':''}">${refs.map(u=>`<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>`;
+  const cores=pal?comoLista(pal.cores).filter(corValida):[];
+  if(cores.length) h+=`<div class="rotulo-campo">Paleta</div><div class="swatches">${cores.map(c=>`<div style="background:${esc(c)}"></div>`).join('')}</div>${pal.nome?`<div class="mb-nome">${esc(pal.nome)}</div>`:''}`;
+  else if(palTxt) h+=`<div class="rotulo-campo">Paleta</div><div class="mb-nome">${esc(palTxt)}</div>`;
+  if(est.length) h+=`<div class="rotulo-campo">Estilo</div><div class="mb-selos">${est.map(e=>`<span class="tag fase">${esc(e)}</span>`).join('')}</div>`;
+  if(sens.length) h+=`<div class="rotulo-campo">Quero sentir</div><div class="mb-selos">${sens.map(e=>`<span class="tag">${esc(e)}</span>`).join('')}</div>`;
+  return h;
+}
+
+// ═══════════════════════════════ BOOT ═══════════════════════════════
+async function init(){
+  if(!sb){ toast('Erro de conexão. Recarregue a página.','alert-triangle'); return; }
+  const { data:sess } = await sb.auth.getSession();
+  if(!sess || !sess.session){ window.location.href='/login'; return; }
+  usuarioAtual = sess.session.user;
+
+  projeto = await tentar(sb.from('projetos').select('*').eq('email', usuarioAtual.email).maybeSingle(), null);
+  meuPerfil = await tentar(sb.from('comunidade_perfis').select('*').eq('user_id', usuarioAtual.id).maybeSingle(), null);
+  if(!meuPerfil && projeto){
+    const novo={ user_id:usuarioAtual.id, projeto_id:projeto.id, tipo:'guider', nome:projeto.nome_cliente || primeiroNome(usuarioAtual.email) };
+    meuPerfil = await tentar(sb.from('comunidade_perfis').insert(novo).select().single(), null);
+  }
+  ehGuide = !!(meuPerfil && meuPerfil.tipo==='guide');
+
+  // Quem pode entrar (mesmas regras do painel): equipe Guide sempre; cliente só com plano
+  // contratado (plano vazio = modo experiência); criador e conta demo têm acesso total.
+  const emailU=(usuarioAtual.email||'').toLowerCase();
+  const acessoLivre = CRIADOR_EMAILS.includes(emailU) || emailU===DEMO_EMAIL;
+  semPlano = !ehGuide && !acessoLivre && !!projeto && !String(projeto.plano||'').trim();
+  if(!ehGuide && !projeto){ telaRestrita('conta'); return; }
+  if(semPlano){ telaRestrita('plano'); return; }
+  if(!meuPerfil){ telaRestrita('preparo'); return; }
+  document.documentElement.style.setProperty('--appbar-h', document.querySelector('.appbar').offsetHeight+'px');
+
+  const bf = projeto ? await tentar(sb.from('briefing_respostas').select('dados').eq('projeto_id', projeto.id).maybeSingle(), null) : null;
+  meuEmpreendimento = bf && bf.dados ? (bf.dados.empreendimento||null) : null;
+  if(projeto){ const marcos=await tentar(sb.from('marcos_pos_chaves').select('*').eq('projeto_id', projeto.id).maybeSingle(), null); minhaFase=derivarFase(marcos); }
+
+  renderStories();
+  ligarNav();
+  ligarSheet();
+  await carregarFeed(true);
+  icons();
+}
+
+// Tela amigável quando a pessoa não pode (ou ainda não pode) usar a Comunidade.
+function telaRestrita(motivo){
+  const cfg={
+    plano:{ ic:'lock', t:'A Comunidade faz parte da experiência completa', s:'Esse recurso faz parte da experiência completa da Guide. Escolha seu plano e desbloqueie tudo o que preparamos para você.', cta:'Ver planos', href:'/contratar' },
+    conta:{ ic:'users', t:'Um espaço para clientes Guide', s:'A Comunidade é exclusiva de quem tem um projeto na Guide. Entre com a conta do seu projeto para participar.', cta:'Voltar ao meu projeto', href:'/meu-projeto' },
+    preparo:{ ic:'sparkles', t:'Estamos preparando a Comunidade', s:'Em breve você vai poder trocar experiências com outros Guiders. Volte daqui a pouco.', cta:'Voltar ao meu projeto', href:'/meu-projeto' },
+  }[motivo];
+  document.body.classList.add('restrito');
+  document.getElementById('view-explorar').hidden=true; document.getElementById('view-perfil').hidden=true;
+  const v=document.getElementById('view-feed'); v.hidden=false;
+  v.innerHTML=`<div class="vazio" style="padding-top:90px"><div class="vazio-ic">${ic(cfg.ic,'ic-lg')}</div><div class="vazio-titulo">${esc(cfg.t)}</div><p class="vazio-sub">${esc(cfg.s)}</p><a class="vazio-cta" href="${cfg.href}" style="text-decoration:none">${esc(cfg.cta)}</a></div>`;
+  icons();
+}
+
+function derivarFase(m){ if(!m) return 'chaves'; if(m.inicio_reforma_em) return 'obra'; if(m.assembleia_em) return 'agi'; if(m.vistoria_em||m.revistoria_em) return 'vistoria'; if(m.entrega_chaves_em) return 'chaves'; return 'chaves'; }
+
+// ── Stories de fase ──
+function renderStories(){
+  const el=document.getElementById('stories');
+  const todas=[{id:'todas',nome:'Todas',ic:'layout-grid'},...FASES];
+  el.innerHTML=todas.map(f=>`<button class="story" data-fase="${f.id}" aria-pressed="${f.id===filtroFase}">
+    <span class="story-anel"><span class="story-ic">${ic(f.ic,'ic-md')}</span></span>
+    <span class="story-nome">${esc(f.nome)}</span></button>`).join('');
+  el.querySelectorAll('.story').forEach(s=>s.addEventListener('click',()=>{
+    filtroFase=s.dataset.fase;
+    el.querySelectorAll('.story').forEach(x=>x.setAttribute('aria-pressed', x.dataset.fase===filtroFase));
+    recarregarFeed();
+  }));
+  icons();
+}
+
+// ── Navegação inferior ──
+function ligarNav(){
+  document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.addEventListener('click',()=>trocarView(b.dataset.view)));
+  document.getElementById('btn-publicar').addEventListener('click', abrirSheetTiles);
+}
+function trocarView(v){
+  viewAtual=v;
+  document.querySelectorAll('.nav-item[data-view]').forEach(b=>{ if(b.dataset.view===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.getElementById('view-feed').hidden = v!=='feed';
+  document.getElementById('view-explorar').hidden = v!=='explorar';
+  document.getElementById('view-perfil').hidden = v!=='perfil';
+  window.scrollTo({top:0});
+  if(v==='explorar') carregarExplorar();
+  if(v==='perfil') carregarPerfil();
+}
+
+// ═══════════════════════════ FEED ═══════════════════════════
+const SELECT_POST = '*, autor:comunidade_perfis!comunidade_posts_autor_perfil_fkey(nome,foto_url,tipo,selo_verificado), fornecedor:comunidade_fornecedores(*), produto:comunidade_produtos(*)';
+
+async function carregarFeed(inicial){
+  if(feedState.carregando || (feedState.fim && !inicial)) return;
+  feedState.carregando=true;
+  const feed=document.getElementById('feed');
+  if(inicial) feed.innerHTML=skeletons(3);
+  let q=sb.from('comunidade_posts').select(SELECT_POST).eq('status','publicado').order('criado_em',{ascending:false}).order('id',{ascending:false}).limit(PAGE);
+  if(filtroFase!=='todas') q=q.eq('fase',filtroFase);
+  // paginação estável: "antes deste (data, id)" — não pula nem repete posts com a mesma data
+  if(feedState.cursor) q=q.or(`criado_em.lt."${feedState.cursor.t}",and(criado_em.eq."${feedState.cursor.t}",id.lt."${feedState.cursor.id}")`);
+  const posts=await tentar(q,[]);
+  if(inicial) feed.innerHTML='';
+  if(inicial && (!posts||!posts.length)){ feed.innerHTML=estadoVazioFeed(); icons(); feedState.carregando=false; return; }
+  if(posts && posts.length){
+    await pintarPosts(feed, posts);
+    const ult=posts[posts.length-1]; feedState.cursor={t:ult.criado_em,id:ult.id};
+    if(posts.length<PAGE) feedState.fim=true;
+  } else if(!inicial){ feedState.fim=true; }
+  feedState.carregando=false;
+}
+function recarregarFeed(){ feedState={cursor:null,carregando:false,fim:false}; carregarFeed(true); window.scrollTo({top:0,behavior:'smooth'}); }
+
+async function pintarPosts(container, posts){
+  const ids=posts.map(p=>p.id);
+  const [reacoes, coments]=await Promise.all([
+    tentar(sb.from('comunidade_reacoes').select('post_id,user_id,tipo_reacao').in('post_id',ids),[]),
+    tentar(sb.from('comunidade_comentarios').select('post_id').in('post_id',ids),[]),
+  ]);
+  const mapa=agruparReacoes(reacoes);
+  const nCom={}; (coments||[]).forEach(c=>{ nCom[c.post_id]=(nCom[c.post_id]||0)+1; });
+  const frag=document.createElement('div'); frag.style.display='contents';
+  posts.forEach(p=>{ postsPorId[p.id]=p; frag.insertAdjacentHTML('beforeend', renderPost(p, mapa[p.id], nCom[p.id]||0)); });
+  container.appendChild(frag);
+  icons();
+}
+function agruparReacoes(rows){ const m={}; (rows||[]).forEach(r=>{ m[r.post_id]=m[r.post_id]||{}; m[r.post_id][r.tipo_reacao]=m[r.post_id][r.tipo_reacao]||{total:0,eu:false}; m[r.post_id][r.tipo_reacao].total++; if(r.user_id===usuarioAtual.id) m[r.post_id][r.tipo_reacao].eu=true; }); return m; }
+function skeletons(n){ return Array.from({length:n}).map(()=>`<div class="sk"><div class="sk-l" style="width:45%"></div><div class="sk-l" style="width:92%"></div><div class="sk-l" style="width:70%"></div></div>`).join(''); }
+
+// ── Explorar (indicações) ──
+let explorarCarregado=false;
+async function carregarExplorar(){
+  if(explorarCarregado) return; explorarCarregado=true;
+  const feed=document.getElementById('feed-explorar'); feed.innerHTML=skeletons(3);
+  const posts=await tentar(sb.from('comunidade_posts').select(SELECT_POST).eq('status','publicado').in('tipo',['fornecedor','produto']).order('criado_em',{ascending:false}).limit(30),[]);
+  feed.innerHTML='';
+  if(!posts||!posts.length){ feed.innerHTML=`<div class="vazio"><div class="vazio-ic">${ic('compass','ic-lg')}</div><div class="vazio-titulo">Ainda sem indicações</div><p class="vazio-sub">Quando alguém recomendar um fornecedor ou produto, aparece aqui pra você.</p></div>`; icons(); return; }
+  await pintarPosts(feed, posts);
+}
+
+// ── Perfil ──
+let perfilCarregado=false;
+async function carregarPerfil(){
+  const topo=document.getElementById('perfil-topo');
+  const nome = ehGuide ? 'Guide' : (meuPerfil && meuPerfil.nome) || (projeto && projeto.nome_cliente) || 'Guider';
+  const url = meuPerfil && meuPerfil.foto_url ? urlSegura(meuPerfil.foto_url) : '';
+  const meta=[];
+  if(minhaFase && FASE_NOME[minhaFase]) meta.push(`<span class="tag fase">${ic(faseIc(minhaFase),'ic-sm')} ${esc(FASE_NOME[minhaFase])}</span>`);
+  if(meuEmpreendimento) meta.push(`<span class="tag">${ic('building-2','ic-sm')} ${esc(meuEmpreendimento)}</span>`);
+  topo.innerHTML=`<div class="perfil-topo">
+    <div class="perfil-av">${url?`<img src="${esc(url)}" alt="">`:esc(iniciais(nome))}</div>
+    <div><div class="perfil-nome">${esc(nome)} ${ehGuide?'<span class="badge-guide">Guide</span>':`<span class="selo">${ic('badge-check','ic-sm')}</span>`}</div>
+    <div class="perfil-meta">${meta.join('')||'<span style="color:var(--muted2)">Seu perfil na comunidade</span>'}</div></div>
+  </div>`;
+  icons();
+  if(perfilCarregado) return; perfilCarregado=true;
+  const feed=document.getElementById('feed-perfil'); feed.innerHTML=skeletons(2);
+  const posts=await tentar(sb.from('comunidade_posts').select(SELECT_POST).eq('autor_user_id',usuarioAtual.id).order('criado_em',{ascending:false}).limit(50),[]);
+  feed.innerHTML='';
+  if(!posts||!posts.length){ feed.innerHTML=`<div class="vazio"><div class="vazio-ic">${ic('feather','ic-lg')}</div><div class="vazio-titulo">Você ainda não publicou</div><p class="vazio-sub">Seu primeiro relato ajuda quem está começando agora. Que tal compartilhar algo?</p><button class="vazio-cta" onclick="abrirSheetTiles()">${ic('plus','ic-sm')} Publicar</button></div>`; icons(); return; }
+  await pintarPosts(feed, posts);
+}
+
+// ═══════════════════════ RENDER DE POST ═══════════════════════
+function renderPost(p, reac, nCom){
+  const a=p.autor||{}; const nome=a.tipo==='guide'?'Guide':(a.nome||'Guider');
+  const meu = !!usuarioAtual && p.autor_user_id===usuarioAtual.id;
+  const menu = (meu||ehGuide) ? `<button class="post-menu" data-menu title="Mais opções" aria-label="Mais opções">${ic('more-horizontal','ic-md')}</button>` : '';
+  const url=a.foto_url?urlSegura(a.foto_url):'';
+  const av=url?`<img src="${esc(url)}" alt="">`:(a.tipo==='guide'?ic('shield-check'):esc(iniciais(nome)));
+  const selo=a.tipo==='guide'?'<span class="badge-guide">Guide</span>':(a.selo_verificado?`<span class="selo" title="Guider verificado">${ic('badge-check','ic-sm')}</span>`:'');
+  const tags=[];
+  if(p.fase&&FASE_NOME[p.fase]) tags.push(`<span class="tag fase">${ic(faseIc(p.fase),'ic-sm')} ${esc(FASE_NOME[p.fase])}</span>`);
+  if(p.empreendimento) tags.push(`<span class="tag">${ic('building-2','ic-sm')} ${esc(p.empreendimento)}</span>`);
+  return `<article class="post" data-id="${esc(p.id)}" data-tipo="${esc(p.tipo)}">
+    <div class="post-topo">
+      <div class="avatar ${a.tipo==='guide'?'guide':''}">${av}</div>
+      <div class="post-ident"><div class="nome">${esc(nome)} ${selo}</div><div class="post-sub">${tags.join('')}</div></div>
+      <span class="post-hora">${esc(formatarData(p.criado_em))}</span>${menu}
+    </div>
+    ${corpoPorTipo(p)}
+    ${rodapePost(p, reac, nCom)}
+    <div class="comentarios" data-lista="${esc(p.id)}" hidden></div>
+  </article>`;
+}
+
+function corpoPorTipo(p){
+  const c=p.conteudo||{};
+  const rot=(t,i)=>`<div class="rot-tipo">${ic(i,'ic-sm')} ${esc(t)}</div>`;
+  const foto=c.foto_url?midia(c.foto_url):'';
+  const wrap=(inner)=>`<div class="post-conteudo">${inner}</div>`;
+  switch(p.tipo){
+    case 'dica': return wrap(rot(c.categoria?'Dica · '+c.categoria:'Dica','lightbulb')+`<div class="corpo">${escParas(c.texto)}</div>`)+foto;
+    case 'ideia_criativa': return wrap(rot(c.ambiente?'Ideia · '+c.ambiente:'Ideia criativa','palette')+`<div class="corpo">${escParas(c.texto)}</div>`)+foto;
+    case 'pergunta': return wrap(`<div class="rot-tipo" style="justify-content:space-between"><span>${ic('help-circle','ic-sm')} Pergunta</span>${p.resolvido?`<span class="resolvido">${ic('check-circle','ic-sm')} Resolvida</span>`:''}</div><div class="corpo">${escParas(c.texto)}</div>`)+foto;
+    case 'experiencia_guide': return wrap(rot('Minha experiência com a Guide','heart-handshake')+`<div class="rotulo-campo">Como eu me sentia antes</div><div class="corpo">${escParas(c.antes)}</div><div class="rotulo-campo">O que mais ajudou</div><div class="corpo">${escParas(c.ajudou)}</div>`);
+    case 'fornecedor':{ const f=p.fornecedor||{};
+      const eixos=c.eixos?`<div class="eixos">${EIXOS.filter(([k])=>c.eixos[k]).map(([k,r])=>`<div class="eixo"><div class="eixo-nome">${esc(r)}</div><div class="eixo-star">${estrelasTxt(c.eixos[k])}</div></div>`).join('')}</div>`:'';
+      const trab=c.trabalhou_empreendimento==='Sim'?`<div class="destaque-obra">${ic('building-2','ic-sm')} Já atuou no seu empreendimento</div>`:'';
+      return wrap(rot('Recomenda um fornecedor','wrench')+`<div class="corpo"><strong>${esc(f.nome||'')}</strong>${f.categoria?' · '+esc(f.categoria):''}</div>`+(c.texto?`<div class="corpo">${escParas(c.texto)}</div>`:'')+trab+eixos+(f.contato?`<div class="rotulo-campo">Contato</div><div class="corpo">${esc(f.contato)}${f.regiao?' · '+esc(f.regiao):''}</div>`:''))+foto; }
+    case 'produto':{ const pr=p.produto||{}; const link=pr.link?urlSegura(pr.link):'';
+      return wrap(rot('Recomenda um produto','shopping-bag')+`<div class="corpo"><strong>${esc(pr.nome||'')}</strong>${pr.loja?' · '+esc(lojaRot(pr.loja)):''}${pr.categoria?' · '+esc(pr.categoria):''}</div>`+(c.texto?`<div class="corpo">${escParas(c.texto)}</div>`:'')+(c.preco_pago?`<div class="rotulo-campo">Preço pago</div><div class="corpo">${esc(c.preco_pago)}</div>`:'')+(link?`<a class="link-ext" href="${esc(link)}" target="_blank" rel="noopener nofollow">${ic('external-link','ic-sm')} Ver produto</a>`:''))+foto; }
+    case 'moodboard': return wrap(rot('O que eu sonhei','image')+(c.texto?`<div class="corpo">${escParas(c.texto)}</div>`:'')+moodboardHTML(c.snapshot))+foto;
+    default: return wrap(`<div class="corpo">${escParas(c.texto||p.texto)}</div>`)+foto;
+  }
+}
+function midia(u){ const s=urlSegura(u); return s?`<div class="midia"><img src="${esc(s)}" alt="" loading="lazy"></div>`:''; }
+function estrelasTxt(n){ n=Math.max(0,Math.min(5,parseInt(n)||0)); return '★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n); }
+function lojaRot(v){ const l=LOJAS.find(x=>x[0]===v); return l?l[1]:v; }
+
+function rodapePost(p, reac, nCom){
+  reac=reac||{}; nCom=nCom||0;
+  const botoes=REACOES.map(r=>{ const st=reac[r.id]||{total:0,eu:false};
+    return `<button class="reacao" data-reacao="${r.id}" aria-pressed="${st.eu}" title="${esc(r.rot)}" aria-label="${esc(r.rot)}">${ic(r.ic,'ic-md')}${st.total?`<span class="cnt">${st.total}</span>`:''}</button>`;
+  }).join('');
+  return `<div class="acoes">${botoes}<button class="reacao acao-com" data-comentar title="Comentar" aria-label="Comentar">${ic('message-circle','ic-md')}${nCom?`<span class="cnt">${nCom}</span>`:''}</button></div>`;
+}
+
+function estadoVazioFeed(){
+  const f=filtroFase!=='todas';
+  return `<div class="vazio"><div class="vazio-ic">${ic('sparkles','ic-lg')}</div>
+    <div class="vazio-titulo">${f?'Nada por aqui nesta fase ainda':'A comunidade começa com você'}</div>
+    <p class="vazio-sub">${f?'Deixe o primeiro relato desta etapa. Quem chegar depois vai agradecer.':'Uma dica, uma dúvida ou o que você sonhou. Toque em Publicar e comece.'}</p>
+    <button class="vazio-cta" onclick="abrirSheetTiles()">${ic('plus','ic-sm')} Publicar</button></div>`;
+}
+
+// ═══════════════ AÇÕES (reações + comentários) ═══════════════
+function ligarAcoesGlobais(){
+  document.body.addEventListener('click', async (e)=>{
+    const r=e.target.closest('.reacao[data-reacao]'); if(r){ await alternarReacao(r); return; }
+    const c=e.target.closest('[data-comentar]'); if(c){ await alternarComentarios(c.closest('.post')); return; }
+    const en=e.target.closest('.coment-enviar'); if(en){ await enviarComentario(en.closest('.post')); return; }
+    const mn=e.target.closest('[data-menu]'); if(mn){ abrirMenuPost(mn.closest('.post')); return; }
+    const dc=e.target.closest('[data-del-com]'); if(dc){ await apagarComentario(dc); return; }
+  });
+  document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && sheet.classList.contains('on')) fecharSheet(); });
+  document.body.addEventListener('keydown',(e)=>{ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('coment-input')){ e.preventDefault(); enviarComentario(e.target.closest('.post')); }});
+  window.addEventListener('scroll',()=>{ if(viewAtual!=='feed'||feedState.carregando||feedState.fim) return; if(innerHeight+scrollY>=document.body.offsetHeight-600) carregarFeed(false); },{passive:true});
+}
+
+async function alternarReacao(btn){
+  const post=btn.closest('.post'), postId=post.dataset.id, tipo=btn.dataset.reacao;
+  const marcado=btn.getAttribute('aria-pressed')==='true';
+  let cnt=btn.querySelector('.cnt'), total=cnt?parseInt(cnt.textContent)||0:0;
+  btn.setAttribute('aria-pressed',String(!marcado)); total=marcado?total-1:total+1; setCnt(btn,total); icons();
+  if(marcado){ const {error}=await sb.from('comunidade_reacoes').delete().match({post_id:postId,user_id:usuarioAtual.id,tipo_reacao:tipo}); if(error){ btn.setAttribute('aria-pressed','true'); setCnt(btn,total+1); toast('Não foi possível remover.','alert-triangle'); } }
+  else { const {error}=await sb.from('comunidade_reacoes').insert({post_id:postId,user_id:usuarioAtual.id,tipo_reacao:tipo}); if(error){ btn.setAttribute('aria-pressed','false'); setCnt(btn,total-1); if(error.code!=='23505') toast('Não foi possível reagir.','alert-triangle'); } }
+}
+function setCnt(btn,total){ let c=btn.querySelector('.cnt'); if(total>0){ if(!c){ c=document.createElement('span'); c.className='cnt'; btn.appendChild(c); } c.textContent=total; } else if(c) c.remove(); }
+
+async function alternarComentarios(post){
+  const cont=post.querySelector('[data-lista]');
+  if(!cont.hidden){ cont.hidden=true; return; }
+  cont.hidden=false; cont.innerHTML=`<div class="sk-l" style="width:60%;margin-top:12px"></div>`;
+  const rows=await tentar(sb.from('comunidade_comentarios').select(SELECT_COMENT).eq('post_id',post.dataset.id).order('criado_em',{ascending:true}),[]);
+  cont.innerHTML=(rows||[]).map(renderComentario).join('')+formComentario();
+  icons(); const inp=cont.querySelector('.coment-input'); if(inp) inp.focus();
+}
+// "autor" = perfil de quem comentou (a ligação comentário→perfil tem nome fixo no banco)
+const SELECT_COMENT='*, autor:comunidade_perfis!comunidade_comentarios_autor_perfil_fkey(nome,foto_url,tipo)';
+function renderComentario(cm){ const a=cm.autor||{}, nome=a.tipo==='guide'?'Guide':(a.nome||'Guider'); const url=a.foto_url?urlSegura(a.foto_url):'';
+  const av=url?`<img src="${esc(url)}" alt="">`:(a.tipo==='guide'?ic('shield-check','ic-sm'):esc(iniciais(nome)));
+  const posso=(cm.autor_user_id&&cm.autor_user_id===usuarioAtual.id)||ehGuide;
+  const del=posso&&cm.id?`<button class="coment-del" data-del-com="${esc(cm.id)}">apagar</button>`:'';
+  return `<div class="coment" data-com="${esc(cm.id||'')}"><div class="coment-av">${av}</div><div class="coment-b"><div class="coment-nome">${esc(nome)}</div><div class="coment-txt">${escParas(cm.texto)}</div><div class="coment-rodape"><span class="coment-data">${esc(formatarData(cm.criado_em))}</span>${del}</div></div></div>`;
+}
+function ajustarContComentarios(post,delta){ const b=post.querySelector('[data-comentar]'); if(!b) return; let c=b.querySelector('.cnt'); const n=Math.max(0,(c?parseInt(c.textContent)||0:0)+delta); if(n>0){ if(!c){ c=document.createElement('span'); c.className='cnt'; b.appendChild(c); } c.textContent=n; } else if(c) c.remove(); }
+async function apagarComentario(btn){
+  const el=btn.closest('.coment'), post=btn.closest('.post'); btn.disabled=true;
+  const {data,error}=await sb.from('comunidade_comentarios').delete().eq('id',btn.dataset.delCom).select('id');
+  if(error||!data||!data.length){ btn.disabled=false; toast('Não foi possível apagar.','alert-triangle'); return; }
+  el.remove(); ajustarContComentarios(post,-1);
+}
+function formComentario(){ return `<div class="coment-form"><input class="coment-input" type="text" maxlength="500" placeholder="Escreva um comentário..." aria-label="Comentário"><button class="coment-enviar" title="Enviar">${ic('send','ic-sm')}</button></div>`; }
+async function enviarComentario(post){
+  const cont=post.querySelector('[data-lista]'), inp=cont.querySelector('.coment-input'), texto=(inp.value||'').trim();
+  if(!texto) return; inp.disabled=true;
+  const {data,error}=await sb.from('comunidade_comentarios').insert({post_id:post.dataset.id,autor_user_id:usuarioAtual.id,texto}).select(SELECT_COMENT).single();
+  inp.disabled=false;
+  if(error){ console.error(error); toast('Não foi possível comentar.','alert-triangle'); return; }
+  cont.querySelector('.coment-form').insertAdjacentHTML('beforebegin', renderComentario(data)); icons(); ajustarContComentarios(post,1); inp.value=''; inp.focus();
+}
+
+// ═══════════════ SHEET (publicar) ═══════════════
+const sheet=document.getElementById('sheet'), overlay=document.getElementById('sheet-overlay');
+let fotoBlob=null, estadoForm={};
+function ligarSheet(){
+  document.getElementById('sheet-fechar').addEventListener('click', fecharSheet);
+  overlay.addEventListener('click', fecharSheet);
+  document.getElementById('sheet-back').addEventListener('click', abrirSheetTiles);
+}
+let focoAntes=null;
+function abrirSheet(){ if(!sheet.classList.contains('on')) focoAntes=document.activeElement; overlay.classList.add('on'); sheet.classList.add('on'); setTimeout(()=>{ const f=document.getElementById('sheet-fechar'); if(f) f.focus(); },60); }
+function fecharSheet(){ overlay.classList.remove('on'); sheet.classList.remove('on'); if(focoAntes&&focoAntes.focus) focoAntes.focus(); focoAntes=null; }
+
+function abrirSheetTiles(){
+  document.getElementById('sheet-back').classList.remove('on');
+  document.getElementById('sheet-titulo').textContent='O que você quer compartilhar?';
+  const privado = ehGuide ? '' : `<button class="link-privado" data-alerta-tile>${ic('shield','ic-md')}<span>Teve um problema com algum fornecedor? <strong>Avise a Guide em privado</strong> — não aparece para ninguém.</span></button>`;
+  document.getElementById('sheet-body').innerHTML=`<div class="tiles">${ORDEM_TILES.map(k=>{ const t=TEMPLATES[k]; return `<button class="tile" data-tpl="${k}"><span class="tile-ic">${ic(t.ic,'ic-md')}</span><span class="tpl-nome">${esc(t.nome)}</span><span class="tile-desc">${esc(t.desc)}</span></button>`; }).join('')}</div>${privado}`;
+  document.querySelectorAll('#sheet-body .tile').forEach(b=>b.addEventListener('click',()=>{ const k=b.dataset.tpl; if(TEMPLATES[k].umToque&&k==='moodboard') return abrirMoodboard(); abrirFormTemplate(k); }));
+  const pv=document.querySelector('#sheet-body [data-alerta-tile]'); if(pv) pv.addEventListener('click',()=>abrirFormTemplate('alerta'));
+  icons(); abrirSheet();
+}
+
+function abrirFormTemplate(k){
+  const t=TEMPLATES[k]; fotoBlob=null; estadoForm={_tpl:k};
+  document.getElementById('sheet-back').classList.add('on');
+  document.getElementById('sheet-titulo').textContent=t.nome;
+  const link=t.avisoLink&&!ehGuide?`<br><button type="button" class="aviso-link" data-alerta>${ic('shield','ic-sm')} Avisar a Guide em privado</button>`:'';
+  const aviso=t.aviso?`<div class="aviso">${ic('shield','ic-sm')}<span>${esc(t.aviso)}${link}</span></div>`:'';
+  document.getElementById('sheet-body').innerHTML=`<form id="form-composer">${aviso}${(t.campos||[]).map(campoHTML).join('')}<button type="submit" class="publicar-btn">${ic(t.privado?'lock':'send','ic-sm')} ${esc(t.botao||'Publicar')}</button></form>`;
+  icons(); ligarCampos(k);
+  const al=document.querySelector('#sheet-body [data-alerta]'); if(al) al.addEventListener('click',()=>abrirFormTemplate('alerta'));
+  document.getElementById('form-composer').addEventListener('submit',(e)=>{ e.preventDefault(); publicar(k); });
+}
+
+// ── Menu ⋯ do post: marcar resolvida · ocultar (equipe Guide) · apagar ──
+function abrirMenuPost(art){
+  const p=postsPorId[art.dataset.id]; if(!p) return;
+  const meu=p.autor_user_id===usuarioAtual.id, itens=[];
+  if(meu && p.tipo==='pergunta') itens.push({k:'resolver', ic:p.resolvido?'rotate-ccw':'check-circle', t:p.resolvido?'Reabrir pergunta':'Marcar como resolvida', s:p.resolvido?'Volta a aparecer como em aberto.':'Avisa a comunidade que você já tem a resposta.'});
+  if(ehGuide && !meu) itens.push({k:'ocultar', ic:'eye-off', t:'Ocultar da comunidade', s:'Some do feed, mas não é apagada.'});
+  if(meu || ehGuide) itens.push({k:'apagar', ic:'trash-2', t:'Apagar publicação', s:'Não dá para desfazer.', perigo:true});
+  if(!itens.length) return;
+  document.getElementById('sheet-back').classList.remove('on');
+  document.getElementById('sheet-titulo').textContent='Opções da publicação';
+  document.getElementById('sheet-body').innerHTML=`<div class="acao-lista">${itens.map(i=>`<button class="acao-item ${i.perigo?'perigo':''}" data-acao="${i.k}">${ic(i.ic,'ic-md')}<span>${esc(i.t)}<small>${esc(i.s)}</small></span></button>`).join('')}</div>`;
+  document.querySelectorAll('#sheet-body [data-acao]').forEach(b=>b.addEventListener('click',()=>executarAcaoPost(b.dataset.acao,art,p)));
+  icons(); abrirSheet();
+}
+function confirmarApagar(art,p){
+  document.getElementById('sheet-titulo').textContent='Apagar publicação?';
+  document.getElementById('sheet-body').innerHTML=`<p class="confirma-txt">Esta publicação some da comunidade para todo mundo, junto com as reações e comentários. Não dá para desfazer.</p><div class="btn-par"><button class="btn-sec" id="ap-nao">Cancelar</button><button class="btn-perigo" id="ap-sim">Apagar</button></div>`;
+  document.getElementById('ap-nao').addEventListener('click',fecharSheet);
+  document.getElementById('ap-sim').addEventListener('click', async (e)=>{
+    e.target.disabled=true;
+    const {data,error}=await sb.from('comunidade_posts').delete().eq('id',p.id).select('id');
+    if(error||!data||!data.length){ console.error(error); e.target.disabled=false; toast('Não foi possível apagar.','alert-triangle'); return; }
+    removerPostDaTela(art,p); fecharSheet(); toast('Publicação apagada.');
+  });
+}
+function removerPostDaTela(art,p){ delete postsPorId[p.id]; art.remove(); explorarCarregado=false; perfilCarregado=false; }
+async function executarAcaoPost(acao,art,p){
+  if(acao==='apagar') return confirmarApagar(art,p);
+  if(acao==='ocultar'){
+    const {data,error}=await sb.from('comunidade_posts').update({status:'oculto'}).eq('id',p.id).select('id');
+    if(error||!data||!data.length){ console.error(error); toast('Não foi possível ocultar.','alert-triangle'); return; }
+    removerPostDaTela(art,p); fecharSheet(); toast('Publicação ocultada.'); return;
+  }
+  if(acao==='resolver'){
+    const novo=!p.resolvido;
+    const {data,error}=await sb.from('comunidade_posts').update({resolvido:novo}).eq('id',p.id).select('id');
+    if(error||!data||!data.length){ console.error(error); toast('Não foi possível atualizar.','alert-triangle'); return; }
+    p.resolvido=novo; fecharSheet();
+    // redesenha só este post, mantendo as reações e os comentários já abertos na tela
+    const acoes=art.querySelector('.acoes'), lista=art.querySelector('[data-lista]'); const tmp=document.createElement('div'); tmp.innerHTML=renderPost(p,null,0);
+    const nv=tmp.firstElementChild; nv.querySelector('.acoes').replaceWith(acoes); nv.querySelector('[data-lista]').replaceWith(lista); art.replaceWith(nv); icons();
+    toast(novo?'Pergunta marcada como resolvida.':'Pergunta reaberta.');
+  }
+}
+
+function campoHTML(c){
+  const opt=c.opt?' <span class="opt">(opcional)</span>':'';
+  const lbl=`<label class="campo-label" for="f-${c.key}">${esc(c.label)}${opt}</label>`;
+  switch(c.tipo){
+    case 'textarea': return `<div class="campo">${lbl}<textarea class="txa" id="f-${c.key}" data-key="${c.key}" maxlength="${c.max||600}" placeholder="${esc(c.ph||'')}"></textarea><div class="contador" data-cont="${c.key}">0/${c.max||600}</div></div>`;
+    case 'text': return `<div class="campo">${lbl}<input class="inp" id="f-${c.key}" data-key="${c.key}" type="text" maxlength="${c.max||160}" placeholder="${esc(c.ph||'')}"></div>`;
+    case 'select': return `<div class="campo">${lbl}<select class="sel" id="f-${c.key}" data-key="${c.key}">${(c.opcoes||[]).map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('')}</select></div>`;
+    case 'chips': return `<div class="campo">${lbl}<div class="chips-inline" data-chips="${c.key}">${(c.opcoes||[]).map((o,i)=>`<button type="button" class="chip-radio" data-val="${esc(o)}" aria-pressed="${i===0&&!c.opt?'true':'false'}">${esc(o)}</button>`).join('')}</div></div>`;
+    case 'fase': return `<div class="campo">${lbl}<div class="chips-inline" data-chips="${c.key}">${FASES.map(f=>`<button type="button" class="chip-radio" data-val="${f.id}" aria-pressed="false">${esc(f.nome)}</button>`).join('')}</div></div>`;
+    case 'estrelas': return `<div class="campo">${lbl}${EIXOS.map(([k,r])=>`<div class="estrela-linha"><span class="estrela-nome">${esc(r)}</span><div class="estrelas" data-eixo="${k}">${[1,2,3,4,5].map(n=>`<button type="button" class="estrela-btn" data-n="${n}" aria-label="${n}">${ic('star','ic-md')}</button>`).join('')}</div></div>`).join('')}</div>`;
+    case 'foto': return `<div class="campo">${lbl}<div class="foto-drop" data-foto>${ic('image-plus','ic-sm')} Adicionar uma foto</div><input type="file" accept="image/*" data-foto-input hidden><div data-foto-prev></div></div>`;
+    default: return '';
+  }
+}
+function ligarCampos(k){
+  const root=document.getElementById('sheet-body');
+  root.querySelectorAll('textarea[data-key]').forEach(el=>{ const c=root.querySelector(`[data-cont="${el.dataset.key}"]`); const u=()=>{ if(c) c.textContent=`${el.value.length}/${el.maxLength}`; }; el.addEventListener('input',u); u(); });
+  root.querySelectorAll('[data-chips]').forEach(g=>{ g.querySelectorAll('.chip-radio').forEach(b=>b.addEventListener('click',()=>{ g.querySelectorAll('.chip-radio').forEach(x=>x.setAttribute('aria-pressed','false')); b.setAttribute('aria-pressed','true'); estadoForm[g.dataset.chips]=b.dataset.val; })); const pre=g.querySelector('.chip-radio[aria-pressed="true"]'); if(pre) estadoForm[g.dataset.chips]=pre.dataset.val; });
+  root.querySelectorAll('[data-eixo]').forEach(g=>{ g.querySelectorAll('.estrela-btn').forEach(b=>b.addEventListener('click',()=>{ const n=parseInt(b.dataset.n); estadoForm.eixos=estadoForm.eixos||{}; estadoForm.eixos[g.dataset.eixo]=n; g.querySelectorAll('.estrela-btn').forEach(x=>x.classList.toggle('on',parseInt(x.dataset.n)<=n)); })); });
+  const drop=root.querySelector('[data-foto]'), input=root.querySelector('[data-foto-input]');
+  if(drop&&input){ drop.addEventListener('click',()=>input.click()); input.addEventListener('change',()=>processarFoto(input,root)); }
+}
+
+async function processarFoto(input, root){
+  const file=input.files[0]; if(!file) return;
+  if(!file.type.startsWith('image/')){ toast('Selecione uma imagem.','alert-triangle'); return; }
+  const prev=root.querySelector('[data-foto-prev]'); prev.innerHTML=`<div class="sk-l" style="width:100%;height:80px;margin-top:10px"></div>`;
+  try{
+    const bmp=await createImageBitmap(file); const MAX=1600; let {width:w,height:h}=bmp;
+    if(w>MAX||h>MAX){ const r=Math.min(MAX/w,MAX/h); w=Math.round(w*r); h=Math.round(h*r); }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(bmp,0,0,w,h); bmp.close&&bmp.close();
+    fotoBlob=await new Promise(res=>cv.toBlob(res,'image/jpeg',0.85));
+    const u=URL.createObjectURL(fotoBlob);
+    prev.innerHTML=`<div class="foto-prev"><img src="${u}" alt=""><button type="button" class="foto-x" data-rem aria-label="Remover foto">${ic('x','ic-sm')}</button></div>`; icons();
+    prev.querySelector('[data-rem]').addEventListener('click',()=>{ fotoBlob=null; prev.innerHTML=''; input.value=''; });
+  }catch(e){ console.error(e); prev.innerHTML=''; toast('Não foi possível processar a imagem.','alert-triangle'); }
+}
+// Se a foto não subir, NÃO publica sem ela (antes publicava calado, sem a foto que a pessoa escolheu).
+async function subirFoto(){ if(!fotoBlob) return null; const path=`comunidade/${usuarioAtual.id}/${Date.now()}.jpg`; const {error}=await sb.storage.from(BUCKET).upload(path,fotoBlob,{contentType:'image/jpeg'}); if(error){ console.error(error); throw new Error('foto'); } return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; }
+function val(k){ const el=document.getElementById('f-'+k); return el?el.value.trim():''; }
+// "www.loja.com" sem https:// virava um endereço dentro do nosso próprio site; aqui completa certo.
+function normalizarLink(u){ u=String(u||'').trim(); if(!u) return ''; if(!/^[a-z][a-z0-9+.-]*:/i.test(u)) u='https://'+u.replace(/^\/+/,''); return urlSegura(u); }
+
+async function publicar(k){
+  const t=TEMPLATES[k], btn=document.querySelector('#form-composer .publicar-btn');
+  for(const c of (t.campos||[])){ if(!c.req) continue; const v=(c.tipo==='chips'||c.tipo==='fase')?estadoForm[c.key]:val(c.key); if(!v){ toast('Preencha: '+c.label,'alert-triangle'); const el=document.getElementById('f-'+c.key); if(el) el.focus(); return; } }
+  const rotuloBtn=ic(t.privado?'lock':'send','ic-sm')+' '+esc(t.botao||'Publicar');
+  btn.disabled=true; btn.innerHTML=ic('loader','ic-sm')+(t.privado?' Enviando...':' Publicando...'); icons();
+  try{
+    if(k==='alerta'){
+      const {error}=await sb.from('comunidade_fornecedor_alertas').insert({ reportado_por:usuarioAtual.id, fornecedor_nome:val('forn_nome'), relato:val('texto'), eixos:estadoForm.eixos||{}, empreendimento:meuEmpreendimento });
+      if(error){ console.error(error); toast('Não foi possível enviar o aviso.','alert-triangle'); btn.disabled=false; btn.innerHTML=rotuloBtn; icons(); return; }
+      fecharSheet(); toast('Aviso enviado só para a Guide. Obrigado por contar.','shield-check'); return;
+    }
+    const fotoUrl=await subirFoto();
+    let conteudo={}, fornecedor_id=null, produto_id=null, faseFinal=minhaFase||null;
+    if(k==='dica') conteudo={texto:val('texto'),categoria:val('categoria')};
+    else if(k==='ideia_criativa') conteudo={texto:val('texto'),ambiente:estadoForm.ambiente||null,foto_url:fotoUrl||null};
+    else if(k==='pergunta'){ conteudo={texto:val('texto'),foto_url:fotoUrl||null}; if(estadoForm.fase) faseFinal=estadoForm.fase; }
+    else if(k==='experiencia_guide') conteudo={antes:val('antes'),ajudou:val('ajudou')};
+    else if(k==='fornecedor'){ fornecedor_id=await upsertFornecedor(); conteudo={texto:val('texto'),eixos:estadoForm.eixos||{},trabalhou_empreendimento:estadoForm.trabalhou_empreendimento||null,foto_url:fotoUrl||null}; }
+    else if(k==='produto'){ produto_id=await upsertProduto(fotoUrl); conteudo={texto:val('texto'),preco_pago:val('preco_pago')||null}; }
+    const post={ autor_user_id:usuarioAtual.id, autor_tipo:ehGuide?'guide':'guider', projeto_id:projeto?projeto.id:null, empreendimento:ehGuide?null:meuEmpreendimento, fase:faseFinal, tipo:k, conteudo, status:'publicado', fornecedor_id, produto_id };
+    const {error}=await sb.from('comunidade_posts').insert(post);
+    if(error){ console.error(error); toast('Não foi possível publicar.','alert-triangle'); btn.disabled=false; btn.innerHTML=rotuloBtn; icons(); return; }
+    fecharSheet(); toast('Publicado. Obrigado por compartilhar.'); depoisDePublicar();
+  }catch(e){ console.error(e); toast(e&&e.message==='foto'?'Não foi possível enviar a foto. Tente de novo.':'Algo deu errado. Tente de novo.','alert-triangle'); btn.disabled=false; btn.innerHTML=rotuloBtn; icons(); }
+}
+function depoisDePublicar(){ filtroFase='todas'; renderStories(); explorarCarregado=false; perfilCarregado=false; if(viewAtual!=='feed') trocarView('feed'); recarregarFeed(); }
+
+async function upsertFornecedor(){
+  const nome=val('forn_nome'), categoria=val('forn_categoria'), nomeNorm=nome.toLowerCase().trim();
+  const ex=await tentar(sb.from('comunidade_fornecedores').select('id').eq('nome_norm',nomeNorm).eq('categoria',categoria).limit(1),[]);
+  if(ex&&ex.length) return ex[0].id;
+  const {data,error}=await sb.from('comunidade_fornecedores').insert({nome,categoria,contato:val('forn_contato')||null,regiao:val('forn_regiao')||null,criado_por:usuarioAtual.id}).select('id').single();
+  if(error){ console.error(error); return null; } return data.id;
+}
+async function upsertProduto(fotoUrl){
+  const nome=val('prod_nome'), lojaSel=document.getElementById('f-prod_loja').value, loja=(LOJAS.find(l=>l[1]===lojaSel)||['outra'])[0];
+  const {data,error}=await sb.from('comunidade_produtos').insert({nome,loja,categoria:val('prod_categoria')||null,link:normalizarLink(val('prod_link'))||null,foto_url:fotoUrl||null,criado_por:usuarioAtual.id}).select('id').single();
+  if(error){ console.error(error); return null; } return data.id;
+}
+
+async function abrirMoodboard(){
+  if(!projeto){ toast('Seu moodboard aparece quando o briefing estiver preenchido.','info'); return; }
+  const bf=await tentar(sb.from('briefing_respostas').select('dados').eq('projeto_id',projeto.id).maybeSingle(),null);
+  const d=(bf&&bf.dados)||{};
+  // Traduz as respostas do briefing (códigos internos) para texto humano — igual ao card "O que você sonhou".
+  const palKey=comoLista(d.paleta)[0];
+  const snapshot={
+    estilos: comoLista(d.estilo).map(k=>ESTILOS[k]).filter(Boolean),
+    paleta: PALETAS[palKey] ? { nome:PALETAS[palKey].nome, cores:PALETAS[palKey].cores } : null,
+    sensacoes: comoLista(d.sensacao).map(k=>SENSACOES[k]).filter(Boolean),
+    refs: ((d._uploads&&d._uploads['refs-prev'])||[]).map(r=>r&&r.url).map(urlSegura).filter(Boolean).slice(0,4),
+  };
+  const tem=snapshot.estilos.length||snapshot.paleta||snapshot.sensacoes.length||snapshot.refs.length;
+  document.getElementById('sheet-back').classList.add('on');
+  document.getElementById('sheet-titulo').textContent='O que eu sonhei';
+  document.getElementById('sheet-body').innerHTML=`<form id="form-composer">
+    ${tem?`<p class="confirma-txt" style="margin-bottom:10px">É isto que vai aparecer na comunidade — nada além disso:</p><div class="snapshot-box">${moodboardHTML(snapshot)}</div>`:`<div class="aviso">${ic('info','ic-sm')}<span>Seu briefing ainda não tem esses campos — você pode escrever algo abaixo mesmo assim.</span></div>`}
+    <div class="campo"><label class="campo-label" for="f-texto">Uma palavra sobre o que você imagina <span class="opt">(opcional)</span></label><textarea class="txa" id="f-texto" maxlength="280" placeholder="Ex.: aconchego com muita luz natural."></textarea></div>
+    <button type="submit" class="publicar-btn">${ic('send','ic-sm')} Publicar</button></form>`;
+  icons();
+  document.getElementById('form-composer').addEventListener('submit', async (e)=>{
+    e.preventDefault(); const btn=e.target.querySelector('.publicar-btn'); btn.disabled=true;
+    const post={ autor_user_id:usuarioAtual.id, autor_tipo:ehGuide?'guide':'guider', projeto_id:projeto.id, empreendimento:ehGuide?null:meuEmpreendimento, fase:minhaFase||null, tipo:'moodboard', conteudo:{snapshot,texto:(document.getElementById('f-texto').value||'').trim()||null}, status:'publicado' };
+    const {error}=await sb.from('comunidade_posts').insert(post);
+    if(error){ console.error(error); toast('Não foi possível publicar.','alert-triangle'); btn.disabled=false; return; }
+    fecharSheet(); toast('Moodboard publicado.'); depoisDePublicar();
+  });
+}
+
+document.addEventListener('DOMContentLoaded',()=>{ icons(); ligarAcoesGlobais(); init(); });
+</script>
+</body>
+</html>
