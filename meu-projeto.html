@@ -2021,6 +2021,8 @@ let marcos = null;
 let marcosPersonalizados = [];
 let glossario = [];
 let comunidade = [];
+let comunidadeAtiva = false;   // a Comunidade já está liberada no banco? (se não, o card segue em "em breve")
+let comunidadeTotal = 0;       // quantos relatos publicados (só para o texto do card)
 let parceiros = [];
 let parceirosBusca = '';
 let parceirosMostrandoCta = {}; // { [fornecedorId]: true } — confirmação "colocar no orçamento" exibida
@@ -2212,7 +2214,7 @@ async function inicializar() {
     tentar(sb.from('briefing_respostas').select('dados, status').eq('projeto_id', projeto.id).maybeSingle(), null),
     tentar(sb.from('marcos_pos_chaves').select('*').eq('projeto_id', projeto.id).maybeSingle(), null),
     tentar(sb.from('glossario_termos').select('*').order('ordem', { ascending: true }), []),
-    tentar(sb.from('comunidade_posts').select('*').eq('empreendimento', '__pendente__').order('criado_em', { ascending: false }), []),
+    sb.from('comunidade_posts').select('id', { count: 'exact', head: true }).eq('status', 'publicado').then(r => ({ ok: !r.error, n: r.count || 0 })).catch(() => ({ ok: false, n: 0 })),
     tentar(sb.from('parceiros').select('*').order('ordem', { ascending: true }), []),
     tentar(sb.from('diario_humor').select('*').eq('projeto_id', projeto.id).order('registrado_em', { ascending: false }).limit(40), []),
     tentar(sb.from('diario_cartas_visao').select('*').eq('projeto_id', projeto.id).order('escrita_em', { ascending: false }), []),
@@ -2230,7 +2232,8 @@ async function inicializar() {
   marcosPersonalizados = marcosPersRows || [];
   glossario = GLOSSARIO_TERMOS; // lista fixa no código — `gloss` (Supabase) não é mais usado aqui
   const empreendimento = (bfDados()||{})['empreendimento'];
-  comunidade = empreendimento ? await tentar(sb.from('comunidade_posts').select('*').eq('empreendimento', empreendimento).order('criado_em', { ascending: false }), []) : comum;
+  comunidadeAtiva = !!(comum && comum.ok);
+  comunidadeTotal = comum && comum.n ? comum.n : 0;
   parceiros = parc;
   humores = hums;
   cartas = cartasRows || [];
@@ -2563,10 +2566,16 @@ function fechadoChaves() {
 }
 
 function fechadoGuiders() {
+  const n = comunidadeTotal;
+  const texto = !comunidadeAtiva
+    ? 'Em breve você vai poder se conectar com outros Guiders.'
+    : (n > 0
+        ? `${n} relato${n > 1 ? 's' : ''} de quem já passou pelo mesmo caminho. Toque para entrar.`
+        : 'Seja a primeira pessoa a compartilhar uma dica. Toque para entrar.');
   return `
     <div class="card-eyebrow">${ic('users')} Guiders</div>
     <div class="card-titulo">Comunidade</div>
-    <div class="card-corpo"><div class="card-convite">${marcarPalavras('Em breve você vai poder se conectar com outros Guiders.')}</div></div>
+    <div class="card-corpo"><div class="card-convite">${marcarPalavras(texto)}</div></div>
   `;
 }
 
@@ -3865,6 +3874,14 @@ async function excluirMarcoPersonalizado(card) {
 // ── Guiders (comunidade) — convite caprichado ──
 function expandidoGuiders() {
   if (semPlano) return blocoBloqueioTotal('Guiders', 'Veja como outros Guiders decoraram, resolveram imprevistos, lidaram com fornecedores e suas avaliações e como comemoraram cada etapa da própria obra — e compartilhe a sua também, quando quiser.<br><br>' + MSG_RESERVADO_LONGO);
+  if (comunidadeAtiva) return `
+    <div class="convite-hero">
+      <div class="convite-icone">${ic('users', 'ic-xl')}</div>
+      <div class="convite-titulo">Comunidade Guide</div>
+      <div class="convite-texto">${marcarPalavras('Veja como outros Guiders resolveram cada etapa, tire dúvidas com quem já passou por isso e compartilhe o que você aprendeu. Aqui a Guide acolhe — e você nunca está sozinho.')}</div>
+      <a class="plano-cta-btn" href="/comunidade" style="text-decoration:none;">${ic('users', 'ic-sm')} Entrar na Comunidade</a>
+    </div>
+  `;
   return `
     <div class="convite-hero">
       <div class="convite-icone">${ic('users', 'ic-xl')}</div>
