@@ -33,8 +33,8 @@ svg.lucide.ic-sm { width:14px; height:14px; } svg.lucide.ic-md { width:18px; hei
 svg.lucide.ic-lg { width:22px; height:22px; } svg.lucide.ic-xl { width:26px; height:26px; }
 
 /* fundo líquido dourado (mesmo do painel) */
-.bg-gradient { position:fixed; inset:0; z-index:0; background:url('/assets/bg-fluid.jpg') center/cover no-repeat; background-color:#0c0b09; }
-.bg-breath { position:fixed; inset:0; z-index:0; background:rgba(8,8,10,0.58); }
+.bg-gradient { position:fixed; inset:0; z-index:0; background:url('/assets/bg-fluid.jpg') center/cover no-repeat; background-color:#0c0b09; opacity:0.45; filter:saturate(0.8); }
+.bg-breath { position:fixed; inset:0; z-index:0; background:rgba(8,8,10,0.72); }
 .noise { position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.022; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); background-size:200px; }
 
 /* ── COLUNA DO APP (celular centralizado no desktop) ── */
@@ -323,15 +323,18 @@ body.restrito .app { padding-bottom:24px; }
 .boas-acoes { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
 .boas-x { position:absolute; }
 
-/* ── PERFIL ── */
-.perfil-capa { height:112px; border-radius:var(--r-lg); background:linear-gradient(140deg, rgba(201,162,39,.22), rgba(40,34,22,.6)); background-size:cover; background-position:center; position:relative; margin-bottom:-44px; border:1px solid var(--border2); }
+/* ── PERFIL ── (capa larga; avatar grande sobre a capa; nome e dados ABAIXO) */
+.perfil-capa { height:128px; border-radius:var(--r-lg); background:linear-gradient(140deg, rgba(201,162,39,.22), rgba(40,34,22,.6)); background-size:cover; background-position:center; position:relative; border:1px solid var(--border2); margin:0 6px; }
 .perfil-capa-edit { position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:var(--r-pill); background:rgba(8,8,10,.6); border:1px solid var(--border2); color:var(--white); display:flex; align-items:center; justify-content:center; }
-.perfil-topo { position:relative; padding:0 6px 8px; display:flex; align-items:flex-end; gap:14px; }
-.perfil-av-wrap { position:relative; flex-shrink:0; }
-.perfil-av-edit { position:absolute; bottom:0; right:0; width:30px; height:30px; border-radius:var(--r-pill); background:var(--gold); color:#1a1509; border:3px solid #141109; display:flex; align-items:center; justify-content:center; }
-.perfil-cab-txt { flex:1; padding-bottom:6px; min-width:0; }
-.perfil-frase { font-size:var(--fs-sm); color:var(--off); line-height:1.5; margin-top:6px; font-style:italic; }
-.perfil-editar-btn { display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:9px 16px; color:var(--off); font-size:var(--fs-sm); font-family:'Sora',sans-serif; font-weight:500; margin:2px 6px 0; }
+.perfil-cab { padding:0 16px 4px; }
+.perfil-av-wrap { position:relative; width:104px; height:104px; margin-top:-52px; }     /* sobe metade sobre a capa */
+.perfil-av { width:104px; height:104px; border:4px solid #141109; font-size:var(--fs-2xl); }
+.perfil-av-edit { position:absolute; bottom:2px; right:2px; width:32px; height:32px; border-radius:var(--r-pill); background:var(--gold); color:#1a1509; border:3px solid #141109; display:flex; align-items:center; justify-content:center; }
+.perfil-cab-info { margin-top:12px; }
+.perfil-cab-info .perfil-nome { font-size:var(--fs-xl); }
+.perfil-cab-info .perfil-meta { margin-top:8px; }
+.perfil-frase { font-size:var(--fs-base); color:var(--off); line-height:1.55; margin-top:10px; font-style:italic; }
+.perfil-editar-btn { display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:10px 18px; color:var(--off); font-size:var(--fs-sm); font-family:'Sora',sans-serif; font-weight:500; margin:14px 0 0; }
 .perfil-editar-btn:hover { border-color:var(--gold-mid); color:var(--gold-light); }
 
 /* progresso do perfil */
@@ -361,6 +364,12 @@ body.restrito .app { padding-bottom:24px; }
 .ps-item { display:flex; align-items:center; gap:8px; font-size:var(--fs-sm); color:var(--off); padding:5px 0; }
 .ps-item .psi-ic { color:var(--muted); flex-shrink:0; }
 .ps-vazio { font-size:var(--fs-sm); color:var(--muted2); }
+/* lista "como funciona aqui" */
+.cf-lista { display:flex; flex-direction:column; gap:14px; }
+.cf-item { display:flex; gap:12px; align-items:flex-start; }
+.cf-ic { width:34px; height:34px; border-radius:var(--r-pill); flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--gold-dim); border:1px solid var(--gold-mid); color:var(--gold); }
+.cf-t { font-size:var(--fs-sm); font-weight:600; color:var(--white); font-family:'Sora',sans-serif; }
+.cf-d { font-size:var(--fs-xs); color:var(--muted); line-height:1.5; margin-top:3px; }
 .conquistas { display:flex; flex-wrap:wrap; gap:8px; }
 .conquista { display:inline-flex; align-items:center; gap:7px; background:var(--gold-soft); border:1px solid var(--gold-mid); border-radius:var(--r-pill); padding:7px 13px; font-size:var(--fs-xs); color:var(--gold-light); }
 .conquista.cinza { background:var(--surface-2); border-color:var(--border2); color:var(--muted); }
@@ -410,17 +419,23 @@ body.restrito .app { padding-bottom:24px; }
 .ind-cat[aria-pressed="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
 .ind-vizinho { display:flex; align-items:center; gap:9px; margin-top:10px; font-size:var(--fs-sm); color:var(--off); }
 
-/* ── LAYOUT COMPUTADOR: 3 colunas ── */
+/* ── LAYOUT COMPUTADOR: 3 colunas, cada uma com rolagem própria ── */
 .railesq, .raildir { display:none; }
+.notif-pagina-head { display:flex; align-items:center; gap:10px; padding:12px 12px 4px; }
+.voltar-btn { width:38px; height:38px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); flex-shrink:0; }
+.voltar-btn:hover { color:var(--gold-light); border-color:var(--gold-mid); }
+#view-notif .notif-lista { padding:8px 12px; }
+#view-notif .notif-item { border:1px solid var(--border2); margin-bottom:9px; padding:13px 14px; }
 @media (min-width:1000px){
-  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:start; max-width:1240px; margin:0 auto; padding:20px; }
+  html, body { height:100%; overflow:hidden; }    /* a página não rola; cada coluna rola sozinha */
+  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:stretch; max-width:1240px; height:100dvh; margin:0 auto; padding:20px; }
+  .railesq, .app, .raildir { height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; scrollbar-width:thin; }
   .app { width:100%; padding-bottom:40px; box-shadow:none; }
   .bottomnav { display:none; }
   .appbar { display:none; }           /* no desktop a marca/sino ficam na coluna esquerda */
   .slogan { margin-top:4px; }
-  /* colunas laterais fixas enquanto o feed rola */
-  .railesq, .raildir { display:block; position:sticky; top:20px; align-self:start; max-height:calc(100dvh - 40px); overflow-y:auto; scrollbar-width:thin; }
-  .railesq { padding:4px; }
+  .railesq, .raildir { display:block; }
+  .railesq { padding:4px 6px; }
   .rail-logo { display:flex; align-items:center; gap:12px; padding:10px 12px 22px; }
   .rail-logo img { height:42px; }
   .rail-logo .brand { font-size:var(--fs-xl); }
@@ -437,7 +452,6 @@ body.restrito .app { padding-bottom:24px; }
   .sheet { bottom:auto; top:50%; left:50%; transform:translate(-50%,-48%) scale(.98); max-width:520px; max-height:86dvh; border:1px solid var(--border); border-radius:var(--r-xl); opacity:0; }
   .sheet.on { transform:translate(-50%,-50%) scale(1); opacity:1; }
   .sheet-grip { display:none; }
-  .notif-pop { position:absolute; top:auto; left:auto; right:auto; }  /* ancorado via JS no desktop */
   .raildir .perfil-progresso, .raildir .perfil-secao { margin:0 0 14px; }
   .railtit { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-sm); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 2px 10px; }
 }
@@ -462,7 +476,7 @@ body.restrito .app { padding-bottom:24px; }
       <button class="rail-item" data-view="perfil"><i data-lucide="user"></i> Meu perfil</button>
       <button class="rail-publicar" id="rail-publicar"><i data-lucide="plus"></i> Publicar</button>
     </nav>
-    <a class="rail-voltar" href="/meu-projeto"><i data-lucide="arrow-left" class="ic-sm"></i> Voltar ao meu projeto</a>
+    <a class="rail-voltar" href="#"><i data-lucide="arrow-left" class="ic-sm"></i> Voltar ao meu projeto</a>
   </aside>
 
   <!-- COLUNA CENTRAL -->
@@ -473,10 +487,10 @@ body.restrito .app { padding-bottom:24px; }
         <span class="brand">Comunidade</span>
       </div>
       <div class="appbar-acoes">
-        <button class="sino-btn" id="sino-btn" aria-label="Notificações" popovertarget="notif-pop">
+        <button class="sino-btn" id="sino-btn" aria-label="Notificações">
           <i data-lucide="bell"></i><span class="sino-badge" id="sino-badge" hidden>0</span>
         </button>
-        <a class="appbar-btn" href="/meu-projeto" title="Voltar ao meu projeto" aria-label="Voltar ao meu projeto"><i data-lucide="arrow-left"></i></a>
+        <a class="appbar-btn" href="#" title="Voltar ao meu projeto" aria-label="Voltar ao meu projeto"><i data-lucide="arrow-left"></i></a>
       </div>
     </header>
 
@@ -513,6 +527,16 @@ body.restrito .app { padding-bottom:24px; }
       <div class="secao-cabecalho" style="padding-left:12px"><div class="secao-titulo" style="font-size:var(--fs-md)">Minhas publicações</div></div>
       <div class="feed" id="feed-perfil" aria-live="polite"></div>
     </section>
+
+    <!-- VIEW: NOTIFICAÇÕES -->
+    <section class="view" id="view-notif" hidden>
+      <div class="notif-pagina-head">
+        <button class="voltar-btn" id="notif-voltar" aria-label="Voltar"><i data-lucide="arrow-left" class="ic-sm"></i></button>
+        <div class="secao-titulo" style="flex:1">Notificações</div>
+        <button class="notif-lertodas" id="notif-lertodas" type="button">Marcar todas como lidas</button>
+      </div>
+      <div class="notif-lista" id="notif-lista"></div>
+    </section>
   </main>
 
   <!-- COLUNA DIREITA (só no computador) -->
@@ -527,15 +551,6 @@ body.restrito .app { padding-bottom:24px; }
   <button class="nav-item" data-view="perfil"><i data-lucide="user"></i><span>Perfil</span></button>
 </nav>
 
-<!-- painel do sino (popover nativo: fecha ao clicar fora) -->
-<div class="notif-pop" id="notif-pop" popover="auto" aria-label="Notificações">
-  <div class="notif-head">
-    <span class="notif-titulo">Notificações</span>
-    <button class="notif-lertodas" id="notif-lertodas" type="button">Marcar todas como lidas</button>
-  </div>
-  <div class="notif-lista" id="notif-lista"></div>
-</div>
-
 <div class="sheet-overlay" id="sheet-overlay"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Publicar">
   <div class="sheet-grip"></div>
@@ -546,8 +561,6 @@ body.restrito .app { padding-bottom:24px; }
   </div>
   <div class="sheet-body" id="sheet-body"></div>
 </div>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.7/dist/umd/supabase.min.js"></script>
 <script src="https://unpkg.com/lucide@latest"></script><script>
@@ -579,6 +592,7 @@ body.restrito .app { padding-bottom:24px; }
       {id:'p4',autor_user_id:'u-rafael',tipo:'fornecedor',autor_tipo:'guider',criado_em:iso(2*d),status:'publicado',fase:'obra',empreendimento:'Reserva Parque',fornecedor_id:'f1',conteudo:{texto:'Prazo cumprido à risca e acabamento impecável.',eixos:{prazo:5,qualidade:5,preco:4,comunicacao:5},trabalhou_empreendimento:'Sim'}},
       {id:'p5',autor_user_id:'u-camila',tipo:'moodboard',autor_tipo:'guider',criado_em:iso(3*d),status:'publicado',fase:'morando',empreendimento:'Jardins do Vale',conteudo:{texto:'Aconchego com muita luz natural.',snapshot:{estilos:['Japandi','Minimalista'],paleta:{nome:'Noite clara',cores:['#181818','#303030','#c8a227','#f0ece0']},sensacoes:['Acolhimento','Serenidade'],refs:[IMG,IMG2]}}},
       {id:'p6',autor_user_id:'u-rafael',tipo:'produto',autor_tipo:'guider',criado_em:iso(4*d),status:'publicado',fase:'obra',empreendimento:'Reserva Parque',produto_id:'pr1',conteudo:{texto:'Deu um ar de projeto por um preço honesto.',preco_pago:'R$ 189'}},
+      {id:'p7',autor_user_id:'u-camila',tipo:'foto',autor_tipo:'guider',criado_em:iso(6*h),status:'publicado',fase:'morando',empreendimento:'Jardins do Vale',conteudo:{texto:'Cantinho do café pronto!',foto_url:IMG2}},
     ],
     comunidade_reacoes:[{post_id:'p2',user_id:'x',tipo_reacao:'ajudou'},{post_id:'p2',user_id:'y',tipo_reacao:'ajudou'},{post_id:'p2',user_id:ME,tipo_reacao:'salvei'},{post_id:'p1',user_id:'z',tipo_reacao:'inspirou'},{post_id:'p3',user_id:'u-rafael',tipo_reacao:'ajudou'}],
     comunidade_comentarios:[{id:'c1',post_id:'p3',autor_user_id:'u-rafael',texto:'No nosso prédio foram uns 45 dias.',criado_em:iso(4*h)},{id:'c2',post_id:'p2',autor_user_id:'demo-id',texto:'Ótima dica!',criado_em:iso(1*h)}],
@@ -683,7 +697,9 @@ function urlSegura(u){ try{ const x=new URL(String(u),location.href); return (x.
 
 async function tentar(promessa, fallback){ try{ const {data,error}=await promessa; if(error){ console.warn('Supabase:',error.message||error); return fallback; } return data ?? fallback; }catch(e){ console.warn('Falhou:',e.message||e); return fallback; } }
 
-function toast(msg, icone){ const t=document.getElementById('toast'); t.innerHTML=ic(icone||'check-circle')+`<span>${esc(msg)}</span>`; icons(); t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),3200); }
+// Cápsula inferior removida a pedido. Mantemos só um registro silencioso no console;
+// as confirmações aparecem na própria tela (o post surge, o perfil re-renderiza etc.).
+function toast(msg, icone){ try{ console.info('[comunidade]', msg); }catch(e){} }
 
 function formatarData(iso){ if(!iso) return ''; const d=new Date(iso), min=(Date.now()-d)/60000; if(min<1) return 'agora'; if(min<60) return `${Math.floor(min)}min`; if(min<1440) return `${Math.floor(min/60)}h`; const dias=Math.floor(min/1440); if(dias<7) return `${dias}d`; return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}).replace('.',''); }
 function primeiroNome(n){ return (n||'').trim().split(' ')[0] || 'Guider'; }
@@ -715,14 +731,16 @@ const EIXOS=[['prazo','Prazo'],['qualidade','Qualidade'],['preco','Preço justo'
 
 const TEMPLATES = {
   moodboard:{ nome:'O que eu sonhei', ic:'image', umToque:true, desc:'Seu moodboard do briefing, em um toque.' },
+  foto:{ nome:'Uma foto', ic:'camera', desc:'Mostre um momento ou um cantinho do seu lar.',
+    campos:[ {key:'foto',tipo:'foto',label:'Sua foto',req:true},{key:'texto',tipo:'textarea',label:'Legenda',ph:'Conte o que é (opcional).',max:300,opt:true},{key:'fase',tipo:'fase',label:'Sobre qual fase?',opt:true} ] },
   dica:{ nome:'Uma dica', ic:'lightbulb', desc:'Algo que você aprendeu e ajuda quem vem depois.',
-    campos:[ {key:'texto',tipo:'textarea',label:'Sua dica',ph:'Ex.: fotografe cada parede antes de fechar o gesso.',max:600,req:true},{key:'categoria',tipo:'select',label:'Sobre o quê?',opcoes:CATS_DICA} ] },
+    campos:[ {key:'texto',tipo:'textarea',label:'Sua dica',ph:'Ex.: fotografe cada parede antes de fechar o gesso.',max:600,req:true},{key:'categoria',tipo:'select',label:'Sobre o quê?',opcoes:CATS_DICA},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
   ideia_criativa:{ nome:'Ideia criativa', ic:'palette', desc:'Uma sacada de projeto que funcionou no seu espaço.',
     campos:[ {key:'ambiente',tipo:'chips',label:'Qual ambiente?',opcoes:AMBIENTES},{key:'texto',tipo:'textarea',label:'O que resolveu?',ph:'Uma linha basta.',max:280,req:true},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
   pergunta:{ nome:'Uma pergunta', ic:'help-circle', desc:'Dúvida que só quem já passou responde bem.',
     campos:[ {key:'texto',tipo:'textarea',label:'Sua pergunta',ph:'Ex.: quanto tempo levou da AGI até a obra?',max:400,req:true},{key:'fase',tipo:'fase',label:'Sobre qual fase?',opt:true},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
   experiencia_guide:{ nome:'Minha experiência com a Guide', ic:'heart-handshake', desc:'Um relato honesto — do que foi real pra você.',
-    campos:[ {key:'antes',tipo:'textarea',label:'Como você se sentia antes',ph:'Ex.: perdido, com medo de errar.',max:400,req:true},{key:'ajudou',tipo:'textarea',label:'O que mais ajudou',ph:'O que fez diferença de verdade.',max:400,req:true} ] },
+    campos:[ {key:'antes',tipo:'textarea',label:'Como você se sentia antes',ph:'Ex.: perdido, com medo de errar.',max:400,req:true},{key:'ajudou',tipo:'textarea',label:'O que mais ajudou',ph:'O que fez diferença de verdade.',max:400,req:true},{key:'foto',tipo:'foto',label:'Foto',opt:true} ] },
   fornecedor:{ nome:'Recomendar fornecedor', ic:'wrench', desc:'Alguém que fez um bom trabalho e você indicaria.',
     campos:[ {key:'forn_nome',tipo:'text',label:'Nome / empresa',ph:'Ex.: Marcenaria Alfa',max:120,req:true},{key:'forn_categoria',tipo:'select',label:'Categoria de serviço',opcoes:CATS_FORN},{key:'forn_contato',tipo:'text',label:'Contato',ph:'WhatsApp, @ ou site',max:160,opt:true},{key:'forn_regiao',tipo:'text',label:'Região de atuação',ph:'Ex.: Zona Sul, SP',max:120,opt:true},{key:'trabalhou_empreendimento',tipo:'chips',label:'Trabalhou no seu empreendimento?',opcoes:['Sim','Não']},{key:'eixos',tipo:'estrelas',label:'Como foi?'},{key:'texto',tipo:'text',label:'Recomendação em 1 linha',ph:'O que mais te marcou.',max:160,req:true},{key:'foto',tipo:'foto',label:'Foto do trabalho',opt:true} ],
     aviso:'Foi uma experiência ruim? Aqui a gente só recomenda quem foi bom — mas você pode contar tudo para a Guide em privado, sem ninguém saber.', avisoLink:true },
@@ -733,7 +751,7 @@ const TEMPLATES = {
     campos:[ {key:'forn_nome',tipo:'text',label:'Nome do fornecedor / empresa',ph:'Quem foi?',max:120,req:true},{key:'texto',tipo:'textarea',label:'O que aconteceu?',ph:'Conte do seu jeito. Só a equipe Guide lê.',max:1000,req:true},{key:'eixos',tipo:'estrelas',label:'Como foi? (opcional)'} ],
     aviso:'Isto fica só entre você e a Guide. Não aparece para nenhum outro Guider e o fornecedor não fica sabendo. Ajuda a gente a cuidar melhor de quem vem depois.' },
 };
-const ORDEM_TILES = ['moodboard','dica','ideia_criativa','pergunta','experiencia_guide','fornecedor','produto'];
+const ORDEM_TILES = ['foto','moodboard','dica','ideia_criativa','pergunta','experiencia_guide','fornecedor','produto'];
 
 // Traduções do briefing → texto humano (mesmos valores do painel, meu-projeto.html)
 const ESTILOS = { minimalista:'Minimalista', contemporaneo:'Contemporâneo', escandinavo:'Escandinavo', industrial:'Industrial', boho:'Boho', 'classico-moderno':'Clássico moderno', japandi:'Japandi', descobrir:'A descobrir juntos' };
@@ -878,12 +896,15 @@ function ligarNav(){
 function trocarView(v){
   viewAtual=v;
   document.querySelectorAll('.nav-item[data-view], .rail-item[data-view]').forEach(b=>{ if(b.dataset.view===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  const rs=document.getElementById('rail-sino'); if(rs){ if(v==='notif') rs.setAttribute('aria-current','page'); else rs.removeAttribute('aria-current'); }
   document.getElementById('view-feed').hidden = v!=='feed';
   document.getElementById('view-explorar').hidden = v!=='explorar';
   document.getElementById('view-perfil').hidden = v!=='perfil';
-  window.scrollTo({top:0});
+  document.getElementById('view-notif').hidden = v!=='notif';
+  const app=document.querySelector('.app'); if(app) app.scrollTop=0; window.scrollTo({top:0});
   if(v==='explorar') carregarExplorar();
   if(v==='perfil') carregarPerfil();
+  if(v==='notif') renderNotifPanel();
 }
 
 // ═══════════════════════════ NOTIFICAÇÕES (sino) ═══════════════════════════
@@ -908,23 +929,17 @@ const NOTIF_META = {
   marco:         { ic:'party-popper',   txt:(n)=>`Você chegou à fase <strong>${esc(FASE_NOME[n.detalhe]||'')}</strong>. Que tal contar como está sendo?` },
 };
 function ligarSino(){
-  const pop=document.getElementById('notif-pop');
-  const rs=document.getElementById('rail-sino');
-  if(rs) rs.addEventListener('click',()=>{ try{ pop.togglePopover(); }catch(e){} });
+  const abrir=()=>trocarView('notif');
+  const sb1=document.getElementById('sino-btn'); if(sb1) sb1.addEventListener('click', abrir);
+  const rs=document.getElementById('rail-sino'); if(rs) rs.addEventListener('click', abrir);
   document.getElementById('notif-lertodas').addEventListener('click', marcarTodasLidas);
-  pop.addEventListener('toggle',(e)=>{ if(e.newState==='open'){ renderNotifPanel(); posicionarNotif(); } });
+  document.getElementById('notif-voltar').addEventListener('click',()=>trocarView('feed'));
 }
-function posicionarNotif(){
-  const pop=document.getElementById('notif-pop');
-  if(innerWidth<1000){ pop.style.top=''; pop.style.left=''; pop.style.right=''; return; }  // celular usa o CSS
-  const t=document.getElementById('rail-sino')||document.getElementById('sino-btn'); if(!t) return;
-  const r=t.getBoundingClientRect();
-  pop.style.top=(r.bottom+8)+'px'; pop.style.left=r.left+'px'; pop.style.right='auto'; pop.style.width='320px';
-}
+// Notificações agora são uma PÁGINA (view-notif), não uma janela flutuante.
 function renderNotifPanel(){
   const lista=document.getElementById('notif-lista');
   if(!notificacoes || !notificacoes.length){
-    lista.innerHTML=`<div class="notif-vazio"><div class="vazio-ic">${ic('bell','ic-lg')}</div><div>Sem novidades por enquanto.<br>Quando alguém interagir com você, aparece aqui.</div></div>`; icons(); return;
+    lista.innerHTML=`<div class="notif-vazio"><div class="vazio-ic">${ic('bell','ic-lg')}</div><div class="vazio-titulo">Sem novidades por enquanto</div><p class="vazio-sub">Quando alguém reagir, comentar ou um vizinho novo chegar, você vê aqui.</p></div>`; icons(); return;
   }
   lista.innerHTML=notificacoes.map(n=>{ const m=NOTIF_META[n.tipo]||NOTIF_META.boas_vindas;
     return `<button class="notif-item ${n.lida?'':'nao-lida'}" data-notif="${esc(n.id)}" data-tipo="${esc(n.tipo)}" ${n.post_id?`data-post="${esc(n.post_id)}"`:''}>
@@ -936,12 +951,11 @@ function renderNotifPanel(){
 }
 async function abrirNotificacao(id, tipo){
   const n=notificacoes.find(x=>x.id===id);
-  if(n && !n.lida){ n.lida=true; naoLidas=Math.max(0,naoLidas-1); atualizarBadgeSino();
+  if(n && !n.lida){ n.lida=true; naoLidas=Math.max(0,naoLidas-1); atualizarBadgeSino(); renderNotifPanel();
     sb.from('comunidade_notificacoes').update({lida:true}).eq('id',id).then(()=>{}); }
-  try{ document.getElementById('notif-pop').hidePopover(); }catch(e){}
-  if(tipo==='boas_vindas') return abrirSheetTiles();
+  if(tipo==='boas_vindas'){ trocarView('perfil'); return setTimeout(abrirEditorPerfil,60); }
   if(tipo==='marco'){ trocarView('feed'); return abrirSheetTiles(); }
-  trocarView('feed');   // demais: leva ao início (ligar a publicação específica fica para depois)
+  trocarView('feed');   // demais: leva ao início (ligar à publicação específica fica para depois)
 }
 async function marcarTodasLidas(){
   if(!naoLidas) return;
@@ -1090,15 +1104,15 @@ function renderPerfilCabecalho(){
   const editavel=!ehGuide;
   topo.innerHTML=`
     <div class="perfil-capa" style="${capa?`background-image:url('${esc(capa)}')`:''}">${editavel?`<button class="perfil-capa-edit" id="btn-capa" aria-label="Trocar capa">${ic('camera','ic-sm')}</button>`:''}</div>
-    <div class="perfil-topo">
+    <div class="perfil-cab">
       <div class="perfil-av-wrap"><div class="perfil-av">${url?`<img src="${esc(url)}" alt="">`:esc(iniciais(nome))}</div>${editavel?`<button class="perfil-av-edit" id="btn-foto" aria-label="Trocar foto">${ic('camera','ic-sm')}</button>`:''}</div>
-      <div class="perfil-cab-txt">
+      <div class="perfil-cab-info">
         <div class="perfil-nome">${esc(nome)} ${ehGuide?'<span class="badge-guide">Guide</span>':`<span class="selo" title="Guider verificado">${ic('badge-check','ic-sm')}</span>`}</div>
         <div class="perfil-meta">${p.fase_atual&&FASE_NOME[p.fase_atual]?`<span class="tag fase">${ic(faseIc(p.fase_atual),'ic-sm')} ${esc(FASE_NOME[p.fase_atual])}</span>`:''}${p.mostrar_empreendimento&&p.empreendimento?`<span class="tag">${ic('building-2','ic-sm')} ${esc(p.empreendimento)}</span>`:''}${p.cidade?`<span class="tag">${ic('map-pin','ic-sm')} ${esc(p.cidade)}</span>`:''}</div>
         ${p.frase?`<div class="perfil-frase">“${esc(p.frase)}”</div>`:''}
+        ${editavel?`<button class="perfil-editar-btn" id="btn-editar-perfil">${ic('pencil','ic-sm')} Editar perfil</button>`:''}
       </div>
-    </div>
-    ${editavel?`<button class="perfil-editar-btn" id="btn-editar-perfil">${ic('pencil','ic-sm')} Editar perfil</button>`:''}`;
+    </div>`;
   if(editavel){
     document.getElementById('btn-editar-perfil').addEventListener('click', abrirEditorPerfil);
     document.getElementById('btn-foto').addEventListener('click',()=>escolherImagemPerfil('foto_url'));
@@ -1141,6 +1155,8 @@ function renderPerfilCorpo(){
   html+=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('award','ic-sm')}</span> Seu impacto</div>
     <div style="display:flex;gap:22px;margin-bottom:14px"><div><div class="impacto-num">${minhasEstat.posts}</div><div class="impacto-rot">relatos</div></div><div><div class="impacto-num">${minhasEstat.ajudou}</div><div class="impacto-rot">reações recebidas</div></div><div><div class="impacto-num">${minhasEstat.respostas}</div><div class="impacto-rot">respostas dadas</div></div></div>
     ${conquistasHTML()}</div>`;
+  // como funciona aqui (no celular não há coluna direita, então mostramos aqui)
+  html+=`<div class="perfil-secao cf-lista"><div class="ps-titulo"><span class="ps-ic">${ic('compass','ic-sm')}</span> Como funciona a Comunidade</div>${comoFuncionaItensHTML()}</div>`;
   document.getElementById('perfil-corpo').innerHTML=html; icons();
 }
 function jornadaHTML(fase){
@@ -1312,10 +1328,23 @@ function mostrarBoasVindas(){
 }
 function limparBoasVindas(){ const s=document.getElementById('boas-vindas-slot'); if(s) s.innerHTML=''; }
 
-// ── Coluna direita (computador): resumo do perfil + cuidados ──
+// ── Bloco "Como funciona aqui" (reaproveitado no desktop e no perfil do celular) ──
+const COMO_FUNCIONA = [
+  { ic:'route',        t:'Uma rede de jornada', d:'Todo Guider está em algum ponto do mesmo caminho. Quem está à frente ajuda quem vem atrás.' },
+  { ic:'layout-grid',  t:'Publicar é fácil', d:'Você escolhe um modelo (foto, dica, pergunta, experiência, recomendação) e preenche pouca coisa. Nunca uma folha em branco.' },
+  { ic:'heart',        t:'Reaja e comente', d:'Um gesto simples incentiva quem compartilhou — e constrói a confiança da comunidade.' },
+  { ic:'sliders-horizontal', t:'Filtre pela fase', d:'Acompanhe só a etapa que te interessa agora: chaves, vistoria, AGI, obra ou morando.' },
+  { ic:'building-2',   t:'Encontre seus vizinhos', d:'Mostrando seu condomínio, você acha quem reformou a mesma planta e combina a assembleia.' },
+  { ic:'shield',       t:'Só o positivo é público', d:'A gente só recomenda quem foi bom. Teve problema com um fornecedor? Conte à Guide em privado — ninguém mais vê.' },
+  { ic:'lock',         t:'Sua privacidade', d:'Seu diário e seus dados pessoais nunca são expostos. Você escolhe o que aparece no seu perfil.' },
+  { ic:'shield-check', t:'A Guide está junto', d:'A Guide dá as boas-vindas, responde dúvidas e publica guias. Aqui a Guide acolhe.' },
+];
+function comoFuncionaItensHTML(){ return COMO_FUNCIONA.map(x=>`<div class="cf-item"><span class="cf-ic">${ic(x.ic,'ic-sm')}</span><div><div class="cf-t">${esc(x.t)}</div><div class="cf-d">${esc(x.d)}</div></div></div>`).join(''); }
+
+// ── Coluna direita (computador): resumo do perfil + como funciona ──
 function renderRailDir(){
   const el=document.getElementById('raildir'); if(!el) return;
-  if(ehGuide){ el.innerHTML=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('shield-check','ic-sm')}</span> Guide</div><p class="ps-vazio">Perfil institucional da Guide.</p></div>`; icons(); return; }
+  if(ehGuide){ el.innerHTML=`<div class="railtit">Como funciona aqui</div><div class="perfil-secao cf-lista">${comoFuncionaItensHTML()}</div>`; icons(); return; }
   const pr=calcProgresso();
   el.innerHTML=`
     <div class="railtit">Seu perfil</div>
@@ -1326,7 +1355,7 @@ function renderRailDir(){
     <div class="railtit">Sua jornada</div>
     <div class="perfil-secao">${jornadaHTML(meuPerfil&&meuPerfil.fase_atual)}</div>
     <div class="railtit">Como funciona aqui</div>
-    <div class="perfil-secao"><div class="ps-item"><span class="psi-ic">${ic('heart','ic-sm')}</span> A gente só recomenda quem foi bom.</div><div class="ps-item"><span class="psi-ic">${ic('shield','ic-sm')}</span> Problemas com fornecedor? Conte à Guide em privado.</div><div class="ps-item"><span class="psi-ic">${ic('users','ic-sm')}</span> Todo Guider está em algum ponto do mesmo caminho.</div></div>`;
+    <div class="perfil-secao cf-lista">${comoFuncionaItensHTML()}</div>`;
   const ed=document.getElementById('rd-editar'); if(ed) ed.addEventListener('click',()=>{ trocarView('perfil'); setTimeout(abrirEditorPerfil,60); });
   icons();
 }
@@ -1360,10 +1389,11 @@ function corpoPorTipo(p){
   const foto=c.foto_url?midia(c.foto_url):'';
   const wrap=(inner)=>`<div class="post-conteudo">${inner}</div>`;
   switch(p.tipo){
+    case 'foto': return (c.texto?wrap(`<div class="corpo">${escParas(c.texto)}</div>`):'')+foto;
     case 'dica': return wrap(rot(c.categoria?'Dica · '+c.categoria:'Dica','lightbulb')+`<div class="corpo">${escParas(c.texto)}</div>`)+foto;
     case 'ideia_criativa': return wrap(rot(c.ambiente?'Ideia · '+c.ambiente:'Ideia criativa','palette')+`<div class="corpo">${escParas(c.texto)}</div>`)+foto;
     case 'pergunta': return wrap(`<div class="rot-tipo" style="justify-content:space-between"><span>${ic('help-circle','ic-sm')} Pergunta</span>${p.resolvido?`<span class="resolvido">${ic('check-circle','ic-sm')} Resolvida</span>`:''}</div><div class="corpo">${escParas(c.texto)}</div>`)+foto;
-    case 'experiencia_guide': return wrap(rot('Minha experiência com a Guide','heart-handshake')+`<div class="rotulo-campo">Como eu me sentia antes</div><div class="corpo">${escParas(c.antes)}</div><div class="rotulo-campo">O que mais ajudou</div><div class="corpo">${escParas(c.ajudou)}</div>`);
+    case 'experiencia_guide': return wrap(rot('Minha experiência com a Guide','heart-handshake')+`<div class="rotulo-campo">Como eu me sentia antes</div><div class="corpo">${escParas(c.antes)}</div><div class="rotulo-campo">O que mais ajudou</div><div class="corpo">${escParas(c.ajudou)}</div>`)+foto;
     case 'fornecedor':{ const f=p.fornecedor||{};
       const eixos=c.eixos?`<div class="eixos">${EIXOS.filter(([k])=>c.eixos[k]).map(([k,r])=>`<div class="eixo"><div class="eixo-nome">${esc(r)}</div><div class="eixo-star">${estrelasTxt(c.eixos[k])}</div></div>`).join('')}</div>`:'';
       const trab=c.trabalhou_empreendimento==='Sim'?`<div class="destaque-obra">${ic('building-2','ic-sm')} Já atuou no seu empreendimento</div>`:'';
@@ -1405,7 +1435,13 @@ function ligarAcoesGlobais(){
   });
   document.addEventListener('keydown',(e)=>{ if(e.key==='Escape' && sheet.classList.contains('on')) fecharSheet(); });
   document.body.addEventListener('keydown',(e)=>{ if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('coment-input')){ e.preventDefault(); enviarComentario(e.target.closest('.post')); }});
-  window.addEventListener('scroll',()=>{ if(viewAtual!=='feed'||feedState.carregando||feedState.fim) return; if(innerHeight+scrollY>=document.body.offsetHeight-600) carregarFeed(false); },{passive:true});
+  // scroll infinito: no celular rola a janela; no computador rola a coluna central (.app)
+  const perto=()=>{ const app=document.querySelector('.app');
+    if(getComputedStyle(app).overflowY==='auto'){ return app.scrollTop+app.clientHeight >= app.scrollHeight-600; }
+    return innerHeight+scrollY >= document.body.offsetHeight-600; };
+  const onScroll=()=>{ if(viewAtual!=='feed'||feedState.carregando||feedState.fim) return; if(perto()) carregarFeed(false); };
+  window.addEventListener('scroll', onScroll, {passive:true});
+  document.querySelector('.app').addEventListener('scroll', onScroll, {passive:true});
 }
 
 async function alternarReacao(btn){
@@ -1575,7 +1611,9 @@ function normalizarLink(u){ u=String(u||'').trim(); if(!u) return ''; if(!/^[a-z
 
 async function publicar(k){
   const t=TEMPLATES[k], btn=document.querySelector('#form-composer .publicar-btn');
-  for(const c of (t.campos||[])){ if(!c.req) continue; const v=(c.tipo==='chips'||c.tipo==='fase')?estadoForm[c.key]:val(c.key); if(!v){ toast('Preencha: '+c.label,'alert-triangle'); const el=document.getElementById('f-'+c.key); if(el) el.focus(); return; } }
+  for(const c of (t.campos||[])){ if(!c.req) continue;
+    if(c.tipo==='foto'){ if(!fotoBlob){ toast('Escolha uma foto.','alert-triangle'); const d=document.querySelector('#sheet-body [data-foto]'); if(d) d.scrollIntoView({block:'center'}); return; } continue; }
+    const v=(c.tipo==='chips'||c.tipo==='fase')?estadoForm[c.key]:val(c.key); if(!v){ toast('Preencha: '+c.label,'alert-triangle'); const el=document.getElementById('f-'+c.key); if(el) el.focus(); return; } }
   const rotuloBtn=ic(t.privado?'lock':'send','ic-sm')+' '+esc(t.botao||'Publicar');
   btn.disabled=true; btn.innerHTML=ic('loader','ic-sm')+(t.privado?' Enviando...':' Publicando...'); icons();
   try{
@@ -1586,10 +1624,11 @@ async function publicar(k){
     }
     const fotoUrl=await subirFoto();
     let conteudo={}, fornecedor_id=null, produto_id=null, faseFinal=minhaFase||null;
-    if(k==='dica') conteudo={texto:val('texto'),categoria:val('categoria')};
+    if(k==='foto'){ conteudo={texto:val('texto')||null,foto_url:fotoUrl||null}; if(estadoForm.fase) faseFinal=estadoForm.fase; }
+    else if(k==='dica') conteudo={texto:val('texto'),categoria:val('categoria'),foto_url:fotoUrl||null};
     else if(k==='ideia_criativa') conteudo={texto:val('texto'),ambiente:estadoForm.ambiente||null,foto_url:fotoUrl||null};
     else if(k==='pergunta'){ conteudo={texto:val('texto'),foto_url:fotoUrl||null}; if(estadoForm.fase) faseFinal=estadoForm.fase; }
-    else if(k==='experiencia_guide') conteudo={antes:val('antes'),ajudou:val('ajudou')};
+    else if(k==='experiencia_guide') conteudo={antes:val('antes'),ajudou:val('ajudou'),foto_url:fotoUrl||null};
     else if(k==='fornecedor'){ fornecedor_id=await upsertFornecedor(); conteudo={texto:val('texto'),eixos:estadoForm.eixos||{},trabalhou_empreendimento:estadoForm.trabalhou_empreendimento||null,foto_url:fotoUrl||null}; }
     else if(k==='produto'){ produto_id=await upsertProduto(fotoUrl); conteudo={texto:val('texto'),preco_pago:val('preco_pago')||null}; }
     const post={ autor_user_id:usuarioAtual.id, autor_tipo:ehGuide?'guide':'guider', projeto_id:projeto?projeto.id:null, empreendimento:ehGuide?null:meuEmpreendimento, fase:faseFinal, tipo:k, conteudo, status:'publicado', fornecedor_id, produto_id };

@@ -232,11 +232,11 @@ end $$;
 -- Enums via CHECK (idempotentes). Trocar o corpo do CHECK é a única alteração
 -- necessária para adicionar um template novo no futuro; `conteudo` não muda.
 do $$ begin
-  if not exists (select 1 from pg_constraint where conname = 'comunidade_posts_tipo_chk') then
-    alter table comunidade_posts add constraint comunidade_posts_tipo_chk check (tipo in (
-      'dica','ideia_criativa','pergunta','experiencia_guide','fornecedor','produto','moodboard'
-    ));
-  end if;
+  -- recriamos este CHECK sempre, para acompanhar a lista de modelos (ex.: incluir 'foto')
+  alter table comunidade_posts drop constraint if exists comunidade_posts_tipo_chk;
+  alter table comunidade_posts add constraint comunidade_posts_tipo_chk check (tipo in (
+    'dica','ideia_criativa','pergunta','experiencia_guide','fornecedor','produto','moodboard','foto'
+  ));
   if not exists (select 1 from pg_constraint where conname = 'comunidade_posts_autor_tipo_chk') then
     alter table comunidade_posts add constraint comunidade_posts_autor_tipo_chk check (autor_tipo in ('guider','guide'));
   end if;
