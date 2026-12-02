@@ -33,8 +33,9 @@ svg.lucide.ic-sm { width:14px; height:14px; } svg.lucide.ic-md { width:18px; hei
 svg.lucide.ic-lg { width:22px; height:22px; } svg.lucide.ic-xl { width:26px; height:26px; }
 
 /* fundo líquido dourado (mesmo do painel) */
-.bg-gradient { position:fixed; inset:0; z-index:0; background:url('/assets/bg-fluid.jpg') center/cover no-repeat; background-color:#0c0b09; opacity:0.45; filter:saturate(0.8); }
-.bg-breath { position:fixed; inset:0; z-index:0; background:rgba(8,8,10,0.72); }
+/* camadas de fundo: SEMPRE atrás de tudo e nunca capturam clique */
+.bg-gradient { position:fixed; inset:0; z-index:0; pointer-events:none; background:url('/assets/bg-fluid.jpg') center/cover no-repeat; background-color:#0c0b09; opacity:0.5; filter:saturate(0.85); }
+.bg-breath { position:fixed; inset:0; z-index:0; pointer-events:none; background:rgba(8,8,10,0.6); }
 .noise { position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0.022; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E"); background-size:200px; }
 
 /* ── COLUNA DO APP (celular centralizado no desktop) ── */
@@ -419,6 +420,9 @@ body.restrito .app { padding-bottom:24px; }
 .ind-cat[aria-pressed="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
 .ind-vizinho { display:flex; align-items:center; gap:9px; margin-top:10px; font-size:var(--fs-sm); color:var(--off); }
 
+/* todo o conteúdo (colunas + feed) fica ACIMA das camadas de fundo e clicável */
+.shell { position:relative; z-index:2; }
+
 /* ── LAYOUT COMPUTADOR: 3 colunas, cada uma com rolagem própria ── */
 .railesq, .raildir { display:none; }
 .notif-pagina-head { display:flex; align-items:center; gap:10px; padding:12px 12px 4px; }
@@ -463,7 +467,7 @@ body.restrito .app { padding-bottom:24px; }
 <div class="bg-breath"></div>
 <div class="noise"></div>
 
-<div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;letter-spacing:.02em">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
+<div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;letter-spacing:.02em;position:relative;z-index:3">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
 <div class="shell">
 
   <!-- COLUNA ESQUERDA (só no computador) -->
