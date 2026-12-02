@@ -296,8 +296,9 @@ body.restrito .app { padding-bottom:24px; }
 .notif-vazio .vazio-ic { margin-bottom:12px; }
 
 /* ── FILTRO DE FASE por ícone (substitui os "stories") ── */
-.filtro-bar { display:flex; align-items:center; gap:8px; padding:12px; position:sticky; top:var(--appbar-h,62px); z-index:50; background:linear-gradient(to bottom, var(--glass), transparent); }
-@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .filtro-bar{ backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); } }
+/* barra de filtro: sem faixa de fundo (que criava o retângulo de cantos quadrados);
+   só o botão arredondado flutua. Fica colada ao topo ao rolar. */
+.filtro-bar { display:flex; align-items:center; gap:8px; padding:10px 12px; position:sticky; top:var(--appbar-h,62px); z-index:50; }
 .filtro-btn { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:9px 15px; color:var(--off); font-size:var(--fs-sm); font-family:inherit; }
 .filtro-btn:hover { border-color:var(--gold-mid); }
 .filtro-btn .seta { color:var(--muted); }
@@ -423,7 +424,11 @@ body.restrito .app { padding-bottom:24px; }
 /* todo o conteúdo (colunas + feed) fica ACIMA das camadas de fundo e clicável */
 .shell { position:relative; z-index:2; }
 
-/* ── LAYOUT COMPUTADOR: 3 colunas, cada uma com rolagem própria ── */
+/* barras de rolagem invisíveis em todo lugar (a rolagem continua funcionando) */
+* { scrollbar-width:none; }
+*::-webkit-scrollbar { width:0; height:0; display:none; }
+
+/* ── LAYOUT COMPUTADOR: 3 colunas ── */
 .railesq, .raildir { display:none; }
 .notif-pagina-head { display:flex; align-items:center; gap:10px; padding:12px 12px 4px; }
 .voltar-btn { width:38px; height:38px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); flex-shrink:0; }
@@ -431,18 +436,23 @@ body.restrito .app { padding-bottom:24px; }
 #view-notif .notif-lista { padding:8px 12px; }
 #view-notif .notif-item { border:1px solid var(--border2); margin-bottom:9px; padding:13px 14px; }
 @media (min-width:1000px){
-  html, body { height:100%; overflow:hidden; }    /* a página não rola; cada coluna rola sozinha */
-  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:stretch; max-width:1240px; height:100dvh; margin:0 auto; padding:20px; }
-  .railesq, .app, .raildir { height:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-gutter:stable; scrollbar-width:thin; }
+  /* A PÁGINA rola naturalmente (a roda do mouse funciona em qualquer lugar).
+     As colunas laterais ficam fixas (sticky) e, se forem altas, rolam por conta. */
+  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:start; max-width:1240px; margin:0 auto; padding:20px; }
+  /* sem overscroll-behavior:contain → quando a lateral chega ao fim (ou nem rola),
+     a roda do mouse "passa" e rola a página normalmente */
+  .railesq, .raildir { display:block; position:sticky; top:20px; align-self:start; max-height:calc(100dvh - 40px); overflow-y:auto; }
   .app { width:100%; padding-bottom:40px; box-shadow:none; }
   .bottomnav { display:none; }
   .appbar { display:none; }           /* no desktop a marca/sino ficam na coluna esquerda */
   .slogan { margin-top:4px; }
-  .railesq, .raildir { display:block; }
   .railesq { padding:4px 6px; }
-  .rail-logo { display:flex; align-items:center; gap:12px; padding:10px 12px 22px; }
+  .rail-logo { display:flex; align-items:center; gap:12px; padding:10px 12px 14px; }
   .rail-logo img { height:42px; }
   .rail-logo .brand { font-size:var(--fs-xl); }
+  .slogan { display:none; }   /* no computador o slogan vai para a cápsula da esquerda */
+  .rail-slogan { display:flex; gap:10px; align-items:stretch; margin:0 8px 18px; padding:12px 14px; border:1px solid var(--gold-mid); background:var(--gold-soft); border-radius:var(--r-md); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:var(--fs-md); line-height:1.35; color:var(--gold-light); }
+  .rs-traco { width:3px; border-radius:2px; background:linear-gradient(var(--gold-light),var(--gold)); flex-shrink:0; }
   .rail-nav { display:flex; flex-direction:column; gap:4px; }
   .rail-item { display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:none; border:none; border-radius:var(--r-md); padding:13px 14px; color:var(--off); font-size:var(--fs-md); font-family:'Sora',sans-serif; font-weight:500; transition:.15s; text-decoration:none; }
   .rail-item:hover { background:var(--surface-2); }
@@ -467,12 +477,13 @@ body.restrito .app { padding-bottom:24px; }
 <div class="bg-breath"></div>
 <div class="noise"></div>
 
-<div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;letter-spacing:.02em;position:relative;z-index:3">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
+<div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;position:relative;z-index:3">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
 <div class="shell">
 
   <!-- COLUNA ESQUERDA (só no computador) -->
   <aside class="railesq" aria-label="Navegação da Comunidade">
     <div class="rail-logo"><img src="/assets/logo-guide.svg" alt="Guide"><span class="brand">Comunidade</span></div>
+    <div class="rail-slogan"><span class="rs-traco"></span>Todo Guider está em algum ponto do mesmo caminho.</div>
     <nav class="rail-nav" id="rail-nav">
       <button class="rail-item" data-view="feed" aria-current="page"><i data-lucide="home"></i> Início</button>
       <button class="rail-item" data-view="explorar"><i data-lucide="compass"></i> Indicações</button>
