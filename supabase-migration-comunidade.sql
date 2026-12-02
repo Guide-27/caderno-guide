@@ -432,6 +432,219 @@ do $$ begin
   end if;
 end $$;
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- 8. PERFIL COMPLETO — foto, frase, condomínio, experiência, ajuda, objetivo
+-- ─────────────────────────────────────────────────────────────────────────
+-- Tudo é "adicionar coluna se não existir": seguro rodar mesmo que o script
+-- anterior já tenha sido executado. As opções "mostrar_*" são escolha da própria
+-- pessoa (ela decide o que os vizinhos veem); o app respeita essas escolhas.
+-- IMPORTANTE: estes campos são de baixa sensibilidade (nome do prédio, estilo,
+-- experiência). "Quem mora comigo" é mais pessoal e vai numa tabela à parte
+-- (seção 8b), escondida pelo próprio banco quando a pessoa não quer mostrar.
+alter table comunidade_perfis add column if not exists frase text;                 -- bio curta ("Primeira reforma, muito café")
+alter table comunidade_perfis add column if not exists capa_url text;              -- foto de capa do perfil
+alter table comunidade_perfis add column if not exists empreendimento text;        -- cópia do briefing (para achar vizinhos)
+alter table comunidade_perfis add column if not exists fase_atual text;            -- cópia da fase da jornada
+alter table comunidade_perfis add column if not exists cidade text;                -- cidade / bairro (opcional)
+alter table comunidade_perfis add column if not exists objetivo text;              -- morar / alugar / vender
+alter table comunidade_perfis add column if not exists mostrar_empreendimento boolean not null default false;  -- começa oculto até a pessoa decidir
+alter table comunidade_perfis add column if not exists mostrar_estilo boolean not null default false;
+alter table comunidade_perfis add column if not exists exp_tecnica text;           -- experiência técnica com obra
+alter table comunidade_perfis add column if not exists exp_vivencia text;          -- vivência (quantas reformas já fez)
+alter table comunidade_perfis add column if not exists ajuda_com jsonb not null default '[]'::jsonb;   -- "posso ajudar com..."
+alter table comunidade_perfis add column if not exists procurando jsonb not null default '[]'::jsonb; -- "estou procurando indicação de..."
+alter table comunidade_perfis add column if not exists onboarding_feito boolean not null default false; -- já configurou o perfil 1x?
+alter table comunidade_perfis add column if not exists notificacoes_vistas_em timestamptz not null default now();
+
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'comunidade_perfis_frase_chk') then
+    alter table comunidade_perfis add constraint comunidade_perfis_frase_chk check (frase is null or char_length(frase) <= 140);
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'comunidade_perfis_fase_chk') then
+    alter table comunidade_perfis add constraint comunidade_perfis_fase_chk check (fase_atual is null or fase_atual in ('chaves','vistoria','agi','obra','morando'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'comunidade_perfis_obj_chk') then
+    alter table comunidade_perfis add constraint comunidade_perfis_obj_chk check (objetivo is null or objetivo in ('morar','alugar','vender','outro'));
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'comunidade_perfis_exp_chk') then
+    alter table comunidade_perfis add constraint comunidade_perfis_exp_chk check (
+      (exp_tecnica is null or exp_tecnica in ('nenhuma','basica','intermediaria','pro'))
+      and (exp_vivencia is null or exp_vivencia in ('primeira','uma','varias','veterano'))
+    );
+  end if;
+end $$;
+create index if not exists comunidade_perfis_empreend_idx on comunidade_perfis (lower(btrim(empreendimento)));
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- 8b. QUEM MORA COMIGO — tabela à parte, escondida de verdade pelo banco
+-- ─────────────────────────────────────────────────────────────────────────
+-- Guardamos só o TIPO (parceiro, filho, cachorro...), nunca nome nem idade.
+-- Enquanto `mostrar` for falso, SÓ a própria pessoa lê — nem com acesso técnico
+-- ao banco outro Guider enxerga. Isso é o "esconder de verdade" que foi combinado.
+create table if not exists comunidade_moradores (
+  user_id uuid primary key references comunidade_perfis(user_id) on delete cascade,
+  pessoas jsonb not null default '[]'::jsonb,   -- [{"tipo":"parceiro"},{"tipo":"filho"}]
+  pets jsonb not null default '[]'::jsonb,      -- [{"tipo":"cachorro"}]
+  mostrar boolean not null default false,
+  atualizado_em timestamptz not null default now()
+);
+alter table comunidade_moradores enable row level security;
+
+-- LEITURA: a própria pessoa sempre; os demais SÓ quando `mostrar` = true.
+drop policy if exists "le moradores proprios ou visiveis" on comunidade_moradores;
+create policy "le moradores proprios ou visiveis" on comunidade_moradores for select to authenticated
+  using (user_id = (select auth.uid()) or (mostrar and (select private.pode_ver_comunidade())));
+
+drop policy if exists "gerencia proprios moradores" on comunidade_moradores;
+create policy "gerencia proprios moradores" on comunidade_moradores for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and (select private.pode_ver_comunidade()));
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- 9. NOTIFICAÇÕES (sininho) — criadas automaticamente pelo banco
+-- ─────────────────────────────────────────────────────────────────────────
+-- Ninguém "escreve" notificação pelo app: o banco cria sozinho quando algo
+-- acontece (alguém reage/comenta, vizinho novo, boas-vindas, mudança de fase).
+-- A pessoa só lê as suas e marca como lida.
+create table if not exists comunidade_notificacoes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,          -- quem recebe
+  tipo text not null check (tipo in ('reacao','comentario','resposta_guide','vizinho_novo','boas_vindas','marco')),
+  ator_id uuid references comunidade_perfis(user_id) on delete set null,       -- quem causou
+  post_id uuid references comunidade_posts(id) on delete cascade,
+  detalhe text,                                                                -- ex.: tipo da reação, fase
+  lida boolean not null default false,
+  criado_em timestamptz not null default now()
+);
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'comunidade_notif_ator_fkey') then
+    -- (a ligação acima já cria uma; este nome fixo é o que o app usa no join)
+    null;
+  end if;
+end $$;
+create index if not exists comunidade_notif_user_idx on comunidade_notificacoes (user_id, criado_em desc);
+create index if not exists comunidade_notif_nao_lidas_idx on comunidade_notificacoes (user_id) where lida = false;
+create index if not exists comunidade_notif_post_idx on comunidade_notificacoes (post_id);
+create index if not exists comunidade_notif_ator_idx on comunidade_notificacoes (ator_id);
+-- evita avisar a mesma coisa duas vezes (ex.: reagir, tirar e reagir de novo)
+create unique index if not exists comunidade_notif_unica on comunidade_notificacoes (
+  user_id, tipo,
+  coalesce(post_id, '00000000-0000-0000-0000-000000000000'::uuid),
+  coalesce(ator_id, '00000000-0000-0000-0000-000000000000'::uuid),
+  coalesce(detalhe, '')
+);
+
+alter table comunidade_notificacoes enable row level security;
+
+drop policy if exists "le as proprias notificacoes" on comunidade_notificacoes;
+create policy "le as proprias notificacoes" on comunidade_notificacoes for select to authenticated
+  using (user_id = (select auth.uid()));
+
+drop policy if exists "marca as proprias como lidas" on comunidade_notificacoes;
+create policy "marca as proprias como lidas" on comunidade_notificacoes for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+drop policy if exists "apaga as proprias notificacoes" on comunidade_notificacoes;
+create policy "apaga as proprias notificacoes" on comunidade_notificacoes for delete to authenticated
+  using (user_id = (select auth.uid()));
+-- (sem policy de INSERT: só as funções abaixo, que rodam como dono, criam notificações)
+
+-- Avisos gerais da Guide para todos (ex.: "novo guia sobre AGI"). Só a equipe escreve.
+create table if not exists comunidade_avisos (
+  id uuid primary key default gen_random_uuid(),
+  titulo text not null,
+  texto text,
+  link text,
+  criado_em timestamptz not null default now()
+);
+alter table comunidade_avisos enable row level security;
+drop policy if exists "comunidade le avisos" on comunidade_avisos;
+create policy "comunidade le avisos" on comunidade_avisos for select to authenticated
+  using ((select private.pode_ver_comunidade()));
+drop policy if exists "guide cria avisos" on comunidade_avisos;
+create policy "guide cria avisos" on comunidade_avisos for insert to authenticated
+  with check ((select private.is_guide_team()));
+drop policy if exists "guide remove avisos" on comunidade_avisos;
+create policy "guide remove avisos" on comunidade_avisos for delete to authenticated
+  using ((select private.is_guide_team()));
+
+-- ── Funções que criam as notificações (rodam como dono, ignoram RLS de propósito) ──
+-- Regras: nunca notificar a própria pessoa; nunca derrubar a ação original por
+-- causa de uma notificação (por isso "on conflict do nothing" e checagem do perfil).
+
+create or replace function private.notificar_reacao()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_autor uuid;
+begin
+  select p.autor_user_id into v_autor from public.comunidade_posts p where p.id = new.post_id;
+  if v_autor is not null and v_autor <> new.user_id then
+    insert into public.comunidade_notificacoes (user_id, tipo, ator_id, post_id, detalhe)
+    values (v_autor, 'reacao',
+            (select u.user_id from public.comunidade_perfis u where u.user_id = new.user_id),
+            new.post_id, new.tipo_reacao)
+    on conflict do nothing;
+  end if;
+  return new;
+end $$;
+
+create or replace function private.notificar_comentario()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare v_autor uuid; v_guide boolean;
+begin
+  select p.autor_user_id into v_autor from public.comunidade_posts p where p.id = new.post_id;
+  if v_autor is not null and v_autor <> new.autor_user_id then
+    select exists (select 1 from public.comunidade_perfis u where u.user_id = new.autor_user_id and u.tipo = 'guide') into v_guide;
+    insert into public.comunidade_notificacoes (user_id, tipo, ator_id, post_id)
+    values (v_autor, case when v_guide then 'resposta_guide' else 'comentario' end,
+            (select u.user_id from public.comunidade_perfis u where u.user_id = new.autor_user_id),
+            new.post_id)
+    on conflict do nothing;
+  end if;
+  return new;
+end $$;
+
+-- Perfil novo → boas-vindas. Perfil que passa a mostrar o condomínio → avisa os vizinhos.
+-- Mudou de fase → parabéns (marco).
+create or replace function private.notificar_perfil()
+returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'INSERT' and new.tipo = 'guider' then
+    insert into public.comunidade_notificacoes (user_id, tipo) values (new.user_id, 'boas_vindas') on conflict do nothing;
+  end if;
+
+  if new.tipo = 'guider' and new.empreendimento is not null and new.mostrar_empreendimento
+     and (tg_op = 'INSERT'
+          or old.empreendimento is distinct from new.empreendimento
+          or old.mostrar_empreendimento is distinct from new.mostrar_empreendimento) then
+    insert into public.comunidade_notificacoes (user_id, tipo, ator_id)
+    select v.user_id, 'vizinho_novo', new.user_id
+    from public.comunidade_perfis v
+    where v.user_id <> new.user_id and v.tipo = 'guider'
+      and lower(btrim(v.empreendimento)) = lower(btrim(new.empreendimento))
+    on conflict do nothing;
+  end if;
+
+  if tg_op = 'UPDATE' and new.tipo = 'guider' and new.fase_atual is not null
+     and old.fase_atual is not null and old.fase_atual is distinct from new.fase_atual then
+    insert into public.comunidade_notificacoes (user_id, tipo, detalhe) values (new.user_id, 'marco', new.fase_atual) on conflict do nothing;
+  end if;
+  return new;
+end $$;
+
+revoke execute on function private.notificar_reacao(), private.notificar_comentario(), private.notificar_perfil() from public, anon, authenticated;
+
+drop trigger if exists trg_notificar_reacao on comunidade_reacoes;
+create trigger trg_notificar_reacao after insert on comunidade_reacoes
+  for each row execute function private.notificar_reacao();
+
+drop trigger if exists trg_notificar_comentario on comunidade_comentarios;
+create trigger trg_notificar_comentario after insert on comunidade_comentarios
+  for each row execute function private.notificar_comentario();
+
+drop trigger if exists trg_notificar_perfil on comunidade_perfis;
+create trigger trg_notificar_perfil after insert or update on comunidade_perfis
+  for each row execute function private.notificar_perfil();
+
 -- ═══════════════════════════════════════════════════════════════════════
 -- FIM. Lembretes pós-migração (manual, fora deste script):
 --   1. Semear private.comunidade_equipe com o(s) e-mail(s) da conta Guide, ex.:

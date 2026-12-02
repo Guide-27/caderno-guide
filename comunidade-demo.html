@@ -255,6 +255,193 @@ body.restrito .app { padding-bottom:24px; }
 .toast.on { opacity:1; transform:translateX(-50%) translateY(0); }
 .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
 [hidden] { display:none !important; }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   v2 — logo maior, sino, filtro por ícone, perfil completo, indicações,
+   onboarding e layout para computador. (adições; sobrescrevem o de cima)
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* logo bem mais presente */
+.appbar-logo img { height:34px; }
+.brand { font-size:var(--fs-lg); }
+
+/* ── barra superior: logo + marca à esquerda, ações (sino, voltar) à direita ── */
+.appbar-acoes { display:flex; align-items:center; gap:8px; }
+
+/* ── SINO / NOTIFICAÇÕES ── */
+.sino-btn { position:relative; width:40px; height:40px; border-radius:var(--r-pill); background:var(--surface); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted); transition:.18s; }
+.sino-btn:hover { color:var(--gold); border-color:var(--gold-mid); }
+.sino-badge { position:absolute; top:-3px; right:-3px; min-width:17px; height:17px; padding:0 4px; border-radius:var(--r-pill); background:var(--gold); color:#1a1509; font-family:'Sora',sans-serif; font-size:9.5px; font-weight:700; display:flex; align-items:center; justify-content:center; border:2px solid #141109; }
+.sino-badge[hidden] { display:none; }
+
+/* painel do sino — popover nativo (fecha ao clicar fora). no celular ocupa quase a largura toda; no desktop vira cartão */
+.notif-pop { position:fixed; inset:auto; top:calc(env(safe-area-inset-top) + 58px); right:12px; left:12px; margin:0; max-width:none; width:auto; max-height:70dvh; overflow:hidden; display:flex; flex-direction:column;
+  background:var(--glass); border:1px solid var(--border); border-radius:var(--r-lg); box-shadow:0 20px 60px rgba(0,0,0,.55); padding:0; color:var(--off); }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .notif-pop{ backdrop-filter:blur(26px) saturate(150%); -webkit-backdrop-filter:blur(26px) saturate(150%); } }
+.notif-pop::backdrop { background:rgba(6,6,9,.35); }
+.notif-head { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid var(--border2); }
+.notif-titulo { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-md); color:var(--white); }
+.notif-lertodas { background:none; border:none; color:var(--gold-light); font-size:var(--fs-xs); text-decoration:underline; text-underline-offset:3px; }
+.notif-lista { overflow-y:auto; overscroll-behavior:contain; padding:6px; }
+.notif-item { display:flex; gap:11px; align-items:flex-start; width:100%; text-align:left; background:none; border:none; border-radius:var(--r-md); padding:11px 12px; transition:.15s; }
+.notif-item:hover { background:var(--surface-2); }
+.notif-item.nao-lida { background:var(--gold-soft); }
+.notif-ic { width:36px; height:36px; border-radius:var(--r-pill); flex-shrink:0; display:flex; align-items:center; justify-content:center; background:var(--gold-dim); border:1px solid var(--gold-mid); color:var(--gold-light); }
+.notif-txt { min-width:0; flex:1; }
+.notif-corpo { font-size:var(--fs-sm); color:var(--off); line-height:1.5; }
+.notif-corpo strong { color:var(--white); font-weight:600; }
+.notif-quando { font-size:var(--fs-2xs); color:var(--muted2); margin-top:3px; }
+.notif-vazio { text-align:center; padding:40px 22px; color:var(--muted); }
+.notif-vazio .vazio-ic { margin-bottom:12px; }
+
+/* ── FILTRO DE FASE por ícone (substitui os "stories") ── */
+.filtro-bar { display:flex; align-items:center; gap:8px; padding:12px; position:sticky; top:var(--appbar-h,62px); z-index:50; background:linear-gradient(to bottom, var(--glass), transparent); }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .filtro-bar{ backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); } }
+.filtro-btn { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:9px 15px; color:var(--off); font-size:var(--fs-sm); font-family:inherit; }
+.filtro-btn:hover { border-color:var(--gold-mid); }
+.filtro-btn .seta { color:var(--muted); }
+.filtro-chip { display:inline-flex; align-items:center; gap:7px; background:var(--gold-dim); border:1px solid var(--gold-mid); border-radius:var(--r-pill); padding:9px 14px; color:var(--gold-light); font-size:var(--fs-sm); }
+.filtro-chip button { background:none; border:none; color:var(--gold-light); display:inline-flex; padding:0; margin-left:2px; }
+.filtro-reset { margin-left:auto; background:none; border:none; color:var(--muted); font-size:var(--fs-xs); text-decoration:underline; text-underline-offset:3px; }
+
+/* lista de fases dentro do sheet de filtro */
+.fase-opcao { display:flex; align-items:center; gap:13px; width:100%; text-align:left; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-md); padding:14px 15px; color:var(--off); font-size:var(--fs-base); margin-bottom:9px; transition:.15s; }
+.fase-opcao:hover { border-color:var(--gold-mid); }
+.fase-opcao[aria-pressed="true"] { border-color:var(--gold); background:var(--gold-soft); color:var(--gold-light); }
+.fase-opcao .fo-ic { width:40px; height:40px; border-radius:var(--r-pill); background:var(--gold-dim); border:1px solid var(--gold-mid); display:flex; align-items:center; justify-content:center; color:var(--gold); flex-shrink:0; }
+.fase-opcao .fo-txt { flex:1; }
+.fase-opcao .fo-nome { font-weight:500; }
+.fase-opcao .fo-sub { font-size:var(--fs-xs); color:var(--muted); margin-top:2px; }
+.fase-opcao[aria-pressed="true"] .fo-check { color:var(--gold); }
+.fase-sugerida-tag { font-size:var(--fs-2xs); color:var(--gold-light); border:1px solid var(--gold-mid); border-radius:var(--r-pill); padding:2px 8px; }
+
+/* ── ONBOARDING / boas-vindas ── */
+.boas-card { background:linear-gradient(140deg, rgba(201,162,39,.14), rgba(201,162,39,.04)); border:1px solid var(--gold-mid); border-radius:var(--r-lg); padding:20px 18px; margin:4px 0 12px; }
+.boas-titulo { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-lg); color:var(--white); margin-bottom:8px; display:flex; align-items:center; gap:9px; }
+.boas-titulo .bt-ic { color:var(--gold); }
+.boas-txt { font-size:var(--fs-base); color:var(--off); line-height:1.6; }
+.boas-acoes { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+.boas-x { position:absolute; }
+
+/* ── PERFIL ── */
+.perfil-capa { height:112px; border-radius:var(--r-lg); background:linear-gradient(140deg, rgba(201,162,39,.22), rgba(40,34,22,.6)); background-size:cover; background-position:center; position:relative; margin-bottom:-44px; border:1px solid var(--border2); }
+.perfil-capa-edit { position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:var(--r-pill); background:rgba(8,8,10,.6); border:1px solid var(--border2); color:var(--white); display:flex; align-items:center; justify-content:center; }
+.perfil-topo { position:relative; padding:0 6px 8px; display:flex; align-items:flex-end; gap:14px; }
+.perfil-av-wrap { position:relative; flex-shrink:0; }
+.perfil-av-edit { position:absolute; bottom:0; right:0; width:30px; height:30px; border-radius:var(--r-pill); background:var(--gold); color:#1a1509; border:3px solid #141109; display:flex; align-items:center; justify-content:center; }
+.perfil-cab-txt { flex:1; padding-bottom:6px; min-width:0; }
+.perfil-frase { font-size:var(--fs-sm); color:var(--off); line-height:1.5; margin-top:6px; font-style:italic; }
+.perfil-editar-btn { display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:9px 16px; color:var(--off); font-size:var(--fs-sm); font-family:'Sora',sans-serif; font-weight:500; margin:2px 6px 0; }
+.perfil-editar-btn:hover { border-color:var(--gold-mid); color:var(--gold-light); }
+
+/* progresso do perfil */
+.perfil-progresso { margin:14px 6px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-md); padding:14px 15px; }
+.pp-topo { display:flex; align-items:center; justify-content:space-between; font-size:var(--fs-sm); margin-bottom:9px; }
+.pp-topo strong { color:var(--white); font-family:'Sora',sans-serif; font-weight:600; }
+.pp-barra { height:7px; border-radius:var(--r-pill); background:var(--surface-2); overflow:hidden; }
+.pp-fill { height:100%; border-radius:var(--r-pill); background:linear-gradient(90deg, var(--gold), var(--gold-light)); transition:width .5s cubic-bezier(.22,.9,.32,1); }
+.pp-dica { font-size:var(--fs-xs); color:var(--muted); margin-top:9px; }
+
+/* jornada (linha das fases) */
+.jornada { display:flex; align-items:center; gap:0; margin:4px 2px 2px; }
+.jor-passo { flex:1; display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; }
+.jor-passo::before { content:""; position:absolute; top:17px; left:-50%; width:100%; height:2px; background:var(--border2); z-index:0; }
+.jor-passo:first-child::before { display:none; }
+.jor-passo.feita::before, .jor-passo.atual::before { background:var(--gold-mid); }
+.jor-bola { width:36px; height:36px; border-radius:var(--r-pill); background:#141109; border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; color:var(--muted2); z-index:1; }
+.jor-passo.feita .jor-bola { color:var(--gold); border-color:var(--gold-mid); }
+.jor-passo.atual .jor-bola { background:linear-gradient(140deg,var(--gold-light),var(--gold)); color:#1a1509; border-color:var(--gold); box-shadow:0 4px 14px rgba(201,162,39,.35); }
+.jor-nome { font-size:var(--fs-2xs); color:var(--muted); }
+.jor-passo.atual .jor-nome { color:var(--gold-light); font-weight:600; }
+
+/* seções do perfil */
+.perfil-secao { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-lg); padding:16px; margin:0 6px 12px; }
+.ps-titulo { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-md); color:var(--white); margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.ps-titulo .ps-ic { color:var(--gold); }
+.ps-item { display:flex; align-items:center; gap:8px; font-size:var(--fs-sm); color:var(--off); padding:5px 0; }
+.ps-item .psi-ic { color:var(--muted); flex-shrink:0; }
+.ps-vazio { font-size:var(--fs-sm); color:var(--muted2); }
+.conquistas { display:flex; flex-wrap:wrap; gap:8px; }
+.conquista { display:inline-flex; align-items:center; gap:7px; background:var(--gold-soft); border:1px solid var(--gold-mid); border-radius:var(--r-pill); padding:7px 13px; font-size:var(--fs-xs); color:var(--gold-light); }
+.conquista.cinza { background:var(--surface-2); border-color:var(--border2); color:var(--muted); }
+.impacto-num { font-family:'Sora',sans-serif; font-weight:700; font-size:var(--fs-2xl); color:var(--gold-light); }
+.impacto-rot { font-size:var(--fs-sm); color:var(--muted); }
+
+/* ── EDITOR DE PERFIL (dentro do sheet) ── */
+.ed-grupo { margin-bottom:20px; }
+.ed-grupo-tit { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-base); color:var(--white); margin-bottom:4px; }
+.ed-grupo-sub { font-size:var(--fs-xs); color:var(--muted); line-height:1.5; margin-bottom:12px; }
+.seg { display:flex; gap:7px; flex-wrap:wrap; }
+.seg-btn { background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:9px 14px; color:var(--muted); font-size:var(--fs-sm); font-family:inherit; }
+.seg-btn[aria-pressed="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
+.multi { display:flex; gap:8px; flex-wrap:wrap; }
+.multi-chip { display:inline-flex; align-items:center; gap:6px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:8px 13px; color:var(--off); font-size:var(--fs-sm); font-family:inherit; }
+.multi-chip[aria-pressed="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
+.multi-chip[aria-pressed="true"] .mc-check { display:inline-flex; }
+.multi-chip .mc-check { display:none; }
+.toggle-linha { display:flex; align-items:flex-start; gap:12px; padding:13px 0; border-top:1px solid var(--border2); }
+.toggle-linha:first-of-type { border-top:none; }
+.tl-txt { flex:1; }
+.tl-nome { font-size:var(--fs-sm); color:var(--off); font-weight:500; }
+.tl-por { font-size:var(--fs-xs); color:var(--muted); line-height:1.5; margin-top:4px; }
+.toggle { flex-shrink:0; width:46px; height:27px; border-radius:var(--r-pill); background:var(--surface-2); border:1px solid var(--border2); position:relative; transition:.2s; margin-top:2px; }
+.toggle[aria-pressed="true"] { background:var(--gold); border-color:var(--gold); }
+.toggle::after { content:""; position:absolute; top:2px; left:2px; width:21px; height:21px; border-radius:var(--r-pill); background:var(--white); transition:.2s; }
+.toggle[aria-pressed="true"]::after { transform:translateX(19px); background:#1a1509; }
+.ed-moradores { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.morador-chip { display:inline-flex; align-items:center; gap:7px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:8px 12px; color:var(--off); font-size:var(--fs-sm); }
+.morador-chip button { background:none; border:none; color:var(--muted2); display:inline-flex; padding:0; }
+.morador-chip button:hover { color:var(--red); }
+.add-morador { border-style:dashed; color:var(--muted); }
+
+/* ── INDICAÇÕES (ex-Explorar): busca + categorias + só do meu condomínio ── */
+.ind-controles { position:sticky; top:var(--appbar-h,62px); z-index:40; padding:10px 12px; background:linear-gradient(to bottom, var(--glass), transparent); }
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .ind-controles{ backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); } }
+.ind-busca { display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:10px 15px; }
+.ind-busca input { flex:1; background:none; border:none; color:var(--off); font-family:inherit; font-size:var(--fs-base); }
+.ind-busca input:focus { outline:none; }
+.ind-busca svg { color:var(--muted); }
+.ind-tabs { display:flex; gap:7px; margin-top:10px; }
+.ind-tab { flex:1; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:8px; color:var(--muted); font-size:var(--fs-sm); font-family:inherit; }
+.ind-tab[aria-selected="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
+.ind-cats { display:flex; gap:7px; overflow-x:auto; padding:10px 0 2px; scrollbar-width:none; }
+.ind-cats::-webkit-scrollbar { display:none; }
+.ind-cat { flex-shrink:0; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:7px 13px; color:var(--muted); font-size:var(--fs-xs); font-family:inherit; white-space:nowrap; }
+.ind-cat[aria-pressed="true"] { background:var(--gold-dim); border-color:var(--gold-mid); color:var(--gold-light); }
+.ind-vizinho { display:flex; align-items:center; gap:9px; margin-top:10px; font-size:var(--fs-sm); color:var(--off); }
+
+/* ── LAYOUT COMPUTADOR: 3 colunas ── */
+.railesq, .raildir { display:none; }
+@media (min-width:1000px){
+  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:start; max-width:1240px; margin:0 auto; padding:20px; }
+  .app { width:100%; padding-bottom:40px; box-shadow:none; }
+  .bottomnav { display:none; }
+  .appbar { display:none; }           /* no desktop a marca/sino ficam na coluna esquerda */
+  .slogan { margin-top:4px; }
+  /* colunas laterais fixas enquanto o feed rola */
+  .railesq, .raildir { display:block; position:sticky; top:20px; align-self:start; max-height:calc(100dvh - 40px); overflow-y:auto; scrollbar-width:thin; }
+  .railesq { padding:4px; }
+  .rail-logo { display:flex; align-items:center; gap:12px; padding:10px 12px 22px; }
+  .rail-logo img { height:42px; }
+  .rail-logo .brand { font-size:var(--fs-xl); }
+  .rail-nav { display:flex; flex-direction:column; gap:4px; }
+  .rail-item { display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:none; border:none; border-radius:var(--r-md); padding:13px 14px; color:var(--off); font-size:var(--fs-md); font-family:'Sora',sans-serif; font-weight:500; transition:.15s; text-decoration:none; }
+  .rail-item:hover { background:var(--surface-2); }
+  .rail-item[aria-current="page"] { background:var(--gold-soft); color:var(--gold-light); }
+  .rail-item svg { width:24px; height:24px; }
+  .rail-item .rail-badge { margin-left:auto; min-width:20px; height:20px; padding:0 6px; border-radius:var(--r-pill); background:var(--gold); color:#1a1509; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+  .rail-publicar { display:flex; align-items:center; justify-content:center; gap:9px; width:100%; margin-top:14px; background:linear-gradient(140deg,var(--gold-light),var(--gold)); color:#1a1509; border:none; border-radius:var(--r-pill); padding:14px; font-family:'Sora',sans-serif; font-weight:700; font-size:var(--fs-base); box-shadow:0 8px 24px rgba(201,162,39,.3); }
+  .rail-voltar { display:flex; align-items:center; gap:10px; margin-top:22px; padding:12px 14px; color:var(--muted); font-size:var(--fs-sm); text-decoration:none; border-top:1px solid var(--border2); }
+  .rail-voltar:hover { color:var(--gold-light); }
+  /* sheet vira cartão central no desktop */
+  .sheet { bottom:auto; top:50%; left:50%; transform:translate(-50%,-48%) scale(.98); max-width:520px; max-height:86dvh; border:1px solid var(--border); border-radius:var(--r-xl); opacity:0; }
+  .sheet.on { transform:translate(-50%,-50%) scale(1); opacity:1; }
+  .sheet-grip { display:none; }
+  .notif-pop { position:absolute; top:auto; left:auto; right:auto; }  /* ancorado via JS no desktop */
+  .raildir .perfil-progresso, .raildir .perfil-secao { margin:0 0 14px; }
+  .railtit { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-sm); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 2px 10px; }
+}
+@media (min-width:1000px){ .filtro-bar, .ind-controles { top:0; } }
 </style>
 </head>
 <body>
@@ -262,47 +449,92 @@ body.restrito .app { padding-bottom:24px; }
 <div class="bg-breath"></div>
 <div class="noise"></div>
 
-<div class="app">
-  <div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;letter-spacing:.02em">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
-  <header class="appbar">
-    <div class="appbar-esq">
-      <span class="appbar-logo"><img src="/assets/logo-guide.svg" alt="Guide"></span>
-      <span class="brand">Comunidade</span>
-    </div>
-    <a class="appbar-btn" href="#" title="Voltar ao meu projeto" aria-label="Voltar ao meu projeto"><i data-lucide="layout-grid"></i></a>
-  </header>
+<div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;letter-spacing:.02em">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
+<div class="shell">
 
-  <p class="slogan">Todo Guider está em algum ponto do mesmo caminho.</p>
+  <!-- COLUNA ESQUERDA (só no computador) -->
+  <aside class="railesq" aria-label="Navegação da Comunidade">
+    <div class="rail-logo"><img src="/assets/logo-guide.svg" alt="Guide"><span class="brand">Comunidade</span></div>
+    <nav class="rail-nav" id="rail-nav">
+      <button class="rail-item" data-view="feed" aria-current="page"><i data-lucide="home"></i> Início</button>
+      <button class="rail-item" data-view="explorar"><i data-lucide="compass"></i> Indicações</button>
+      <button class="rail-item" id="rail-sino"><i data-lucide="bell"></i> Notificações <span class="rail-badge" id="rail-badge" hidden>0</span></button>
+      <button class="rail-item" data-view="perfil"><i data-lucide="user"></i> Meu perfil</button>
+      <button class="rail-publicar" id="rail-publicar"><i data-lucide="plus"></i> Publicar</button>
+    </nav>
+    <a class="rail-voltar" href="/meu-projeto"><i data-lucide="arrow-left" class="ic-sm"></i> Voltar ao meu projeto</a>
+  </aside>
 
-  <!-- VIEW: FEED -->
-  <section class="view" id="view-feed">
-    <nav class="stories" id="stories" aria-label="Filtrar por fase"></nav>
-    <div class="feed" id="feed" aria-live="polite"></div>
-  </section>
+  <!-- COLUNA CENTRAL -->
+  <main class="app">
+    <header class="appbar">
+      <div class="appbar-esq">
+        <span class="appbar-logo"><img src="/assets/logo-guide.svg" alt="Guide"></span>
+        <span class="brand">Comunidade</span>
+      </div>
+      <div class="appbar-acoes">
+        <button class="sino-btn" id="sino-btn" aria-label="Notificações" popovertarget="notif-pop">
+          <i data-lucide="bell"></i><span class="sino-badge" id="sino-badge" hidden>0</span>
+        </button>
+        <a class="appbar-btn" href="/meu-projeto" title="Voltar ao meu projeto" aria-label="Voltar ao meu projeto"><i data-lucide="arrow-left"></i></a>
+      </div>
+    </header>
 
-  <!-- VIEW: EXPLORAR -->
-  <section class="view" id="view-explorar" hidden>
-    <div class="secao-cabecalho">
-      <div class="secao-titulo">Indicações de confiança</div>
-      <p class="secao-sub">Fornecedores e produtos que outros Guiders aprovaram na prática.</p>
-    </div>
-    <div class="feed" id="feed-explorar" aria-live="polite"></div>
-  </section>
+    <p class="slogan">Todo Guider está em algum ponto do mesmo caminho.</p>
 
-  <!-- VIEW: PERFIL -->
-  <section class="view" id="view-perfil" hidden>
-    <div id="perfil-topo"></div>
-    <div class="secao-cabecalho"><div class="secao-titulo" style="font-size:var(--fs-md)">Minhas publicações</div></div>
-    <div class="feed" id="feed-perfil" aria-live="polite"></div>
-  </section>
+    <!-- VIEW: FEED -->
+    <section class="view" id="view-feed">
+      <div class="filtro-bar" id="filtro-bar"></div>
+      <div id="boas-vindas-slot"></div>
+      <div class="feed" id="feed" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW: INDICAÇÕES (ex-Explorar) -->
+    <section class="view" id="view-explorar" hidden>
+      <search class="ind-controles">
+        <div class="ind-busca">
+          <i data-lucide="search" class="ic-sm"></i>
+          <input type="search" id="ind-input" placeholder="Buscar fornecedor ou produto..." aria-label="Buscar indicações">
+        </div>
+        <div class="ind-tabs" id="ind-tabs" role="tablist">
+          <button class="ind-tab" data-ind="fornecedor" aria-selected="true">Fornecedores</button>
+          <button class="ind-tab" data-ind="produto" aria-selected="false">Produtos</button>
+        </div>
+        <div class="ind-cats" id="ind-cats"></div>
+        <label class="ind-vizinho"><span class="toggle" id="ind-vizinho-tg" role="switch" aria-checked="false" tabindex="0"></span> Só do meu condomínio</label>
+      </search>
+      <div class="feed" id="feed-explorar" aria-live="polite"></div>
+    </section>
+
+    <!-- VIEW: PERFIL -->
+    <section class="view" id="view-perfil" hidden>
+      <div id="perfil-topo"></div>
+      <div id="perfil-corpo"></div>
+      <div class="secao-cabecalho" style="padding-left:12px"><div class="secao-titulo" style="font-size:var(--fs-md)">Minhas publicações</div></div>
+      <div class="feed" id="feed-perfil" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- COLUNA DIREITA (só no computador) -->
+  <aside class="raildir" id="raildir" aria-label="Seu resumo"></aside>
+
 </div>
 
 <nav class="bottomnav" aria-label="Navegação">
   <button class="nav-item" data-view="feed" aria-current="page"><i data-lucide="home"></i><span>Início</span></button>
-  <button class="nav-item" data-view="explorar"><i data-lucide="compass"></i><span>Explorar</span></button>
+  <button class="nav-item" data-view="explorar"><i data-lucide="compass"></i><span>Indicações</span></button>
   <button class="nav-item nav-pub" id="btn-publicar"><span class="pub-btn"><i data-lucide="plus"></i></span><span>Publicar</span></button>
   <button class="nav-item" data-view="perfil"><i data-lucide="user"></i><span>Perfil</span></button>
 </nav>
+
+<!-- painel do sino (popover nativo: fecha ao clicar fora) -->
+<div class="notif-pop" id="notif-pop" popover="auto" aria-label="Notificações">
+  <div class="notif-head">
+    <span class="notif-titulo">Notificações</span>
+    <button class="notif-lertodas" id="notif-lertodas" type="button">Marcar todas como lidas</button>
+  </div>
+  <div class="notif-lista" id="notif-lista"></div>
+</div>
 
 <div class="sheet-overlay" id="sheet-overlay"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Publicar">
@@ -322,72 +554,96 @@ body.restrito .app { padding-bottom:24px; }
 /* ==== PREVIEW: banco de mentira em memória (NÃO é a tela real) ==== */
 (function(){
   const Q=new URLSearchParams(location.search);
-  const ME='demo-id', agora=Date.now(), h=3600e3, d=86400e3;
-  const iso=(ms)=>new Date(agora-ms).toISOString();
+  const ehGuide=Q.has('guide'), ME=ehGuide?'u-guide':'demo-id';
+  const agora=Date.now(), h=3600e3, d=86400e3; const iso=(ms)=>new Date(agora-ms).toISOString();
+  const IMG='assets/o-que-voce-sonhou/genericas/microespacos-abre-1682099953022_v2_450x600.jpg';
+  const IMG2='assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp';
   const db={
     comunidade_perfis:[
-      {user_id:ME,projeto_id:'prj1',tipo:Q.has('guide')?'guide':'guider',nome:'Lucas T.',foto_url:null,selo_verificado:true},
-      {user_id:'u-guide',tipo:'guide',nome:'Guide',selo_verificado:true},
-      {user_id:'u-marina',tipo:'guider',nome:'Marina Alves',selo_verificado:true},
-      {user_id:'u-rafael',tipo:'guider',nome:'Rafael Souza',selo_verificado:true},
-      {user_id:'u-camila',tipo:'guider',nome:'Camila R.',selo_verificado:true},
+      {user_id:'demo-id',projeto_id:'prj1',tipo:'guider',nome:'Lucas Teixeira',foto_url:null,capa_url:null,selo_verificado:true,
+        frase:'Primeira reforma, muita ansiedade e muito café.',empreendimento:'Reserva Parque',fase_atual:'obra',cidade:'Zona Sul, SP',objetivo:'morar',
+        mostrar_empreendimento:true,mostrar_estilo:false,exp_tecnica:'basica',exp_vivencia:'primeira',ajuda_com:['Vistoria','Documentação'],procurando:['Marcenaria'],onboarding_feito:Q.has('novo')?false:true},
+      {user_id:'u-guide',tipo:'guide',nome:'Guide',selo_verificado:true,onboarding_feito:true,ajuda_com:[],procurando:[]},
+      {user_id:'u-marina',tipo:'guider',nome:'Marina Alves',selo_verificado:true,empreendimento:'Reserva Parque',fase_atual:'vistoria',ajuda_com:[],procurando:[]},
+      {user_id:'u-rafael',tipo:'guider',nome:'Rafael Souza',selo_verificado:true,empreendimento:'Reserva Parque',fase_atual:'obra',ajuda_com:[],procurando:[]},
+      {user_id:'u-camila',tipo:'guider',nome:'Camila R.',selo_verificado:true,empreendimento:'Jardins do Vale',fase_atual:'morando',ajuda_com:[],procurando:[]},
     ],
-    comunidade_fornecedores:[{id:'f1',nome:'Marcenaria Alfa',categoria:'Marcenaria',contato:'@marcenaria.alfa',regiao:'Zona Sul, SP'}],
-    comunidade_produtos:[{id:'pr1',nome:'Luminária de trilho preta',loja:'mercado_livre',categoria:'Iluminação',link:'https://exemplo.com'}],
+    comunidade_moradores:[ {user_id:'demo-id',pessoas:[{tipo:'parceiro'},{tipo:'filho'}],pets:[{tipo:'cachorro'}],mostrar:true} ],
+    comunidade_fornecedores:[ {id:'f1',nome:'Marcenaria Alfa',categoria:'Marcenaria',contato:'@marcenaria.alfa',regiao:'Zona Sul, SP'},
+      {id:'f2',nome:'Pintura Nova Cor',categoria:'Pintura',contato:'11 99999-0000',regiao:'Centro'} ],
+    comunidade_produtos:[ {id:'pr1',nome:'Luminária de trilho preta',loja:'mercado_livre',categoria:'Iluminação',link:'https://exemplo.com'} ],
     comunidade_posts:[
       {id:'p1',autor_user_id:'u-guide',tipo:'experiencia_guide',autor_tipo:'guide',criado_em:iso(1*h),status:'publicado',conteudo:{antes:'Perdida, com medo de errar em decisões caras.',ajudou:'Ter alguém traduzindo cada etapa e decidindo comigo, sem pressa.'}},
       {id:'p2',autor_user_id:'u-marina',tipo:'dica',autor_tipo:'guider',criado_em:iso(2*h),status:'publicado',fase:'vistoria',empreendimento:'Reserva Parque',conteudo:{texto:'Fotografe cada parede antes de fechar o gesso. Vira um mapa dos pontos elétricos pra vida toda.',categoria:'Vistoria'}},
-      {id:'p3',autor_user_id:ME,tipo:'pergunta',autor_tipo:'guider',criado_em:iso(5*h),status:'publicado',fase:'agi',empreendimento:'Reserva Parque',resolvido:false,conteudo:{texto:'Quanto tempo levou entre a AGI e o início da obra de vocês?'}},
+      {id:'p3',autor_user_id:'demo-id',tipo:'pergunta',autor_tipo:'guider',criado_em:iso(5*h),status:'publicado',fase:'agi',empreendimento:'Reserva Parque',resolvido:false,conteudo:{texto:'Quanto tempo levou entre a AGI e o início da obra de vocês?'}},
       {id:'p4',autor_user_id:'u-rafael',tipo:'fornecedor',autor_tipo:'guider',criado_em:iso(2*d),status:'publicado',fase:'obra',empreendimento:'Reserva Parque',fornecedor_id:'f1',conteudo:{texto:'Prazo cumprido à risca e acabamento impecável.',eixos:{prazo:5,qualidade:5,preco:4,comunicacao:5},trabalhou_empreendimento:'Sim'}},
-      {id:'p5',autor_user_id:'u-camila',tipo:'moodboard',autor_tipo:'guider',criado_em:iso(3*d),status:'publicado',fase:'morando',empreendimento:'Jardins do Vale',conteudo:{texto:'Aconchego com muita luz natural.',snapshot:{estilos:['Japandi','Minimalista'],paleta:{nome:'Noite clara',cores:['#181818','#303030','#c8a227','#f0ece0']},sensacoes:['Acolhimento','Serenidade'],refs:['assets/o-que-voce-sonhou/genericas/microespacos-abre-1682099953022_v2_450x600.jpg','assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp']}}},
-      {id:'p6',autor_user_id:'u-camila',tipo:'moodboard',autor_tipo:'guider',criado_em:iso(4*d),status:'publicado',fase:'chaves',empreendimento:'Jardins do Vale',conteudo:{snapshot:{estilo:'classico-moderno',paleta:'neblina'}}},
+      {id:'p5',autor_user_id:'u-camila',tipo:'moodboard',autor_tipo:'guider',criado_em:iso(3*d),status:'publicado',fase:'morando',empreendimento:'Jardins do Vale',conteudo:{texto:'Aconchego com muita luz natural.',snapshot:{estilos:['Japandi','Minimalista'],paleta:{nome:'Noite clara',cores:['#181818','#303030','#c8a227','#f0ece0']},sensacoes:['Acolhimento','Serenidade'],refs:[IMG,IMG2]}}},
+      {id:'p6',autor_user_id:'u-rafael',tipo:'produto',autor_tipo:'guider',criado_em:iso(4*d),status:'publicado',fase:'obra',empreendimento:'Reserva Parque',produto_id:'pr1',conteudo:{texto:'Deu um ar de projeto por um preço honesto.',preco_pago:'R$ 189'}},
     ],
-    comunidade_reacoes:[{post_id:'p2',user_id:'x',tipo_reacao:'ajudou'},{post_id:'p2',user_id:'y',tipo_reacao:'ajudou'},{post_id:'p2',user_id:ME,tipo_reacao:'salvei'},{post_id:'p1',user_id:'z',tipo_reacao:'inspirou'}],
-    comunidade_comentarios:[{id:'c1',post_id:'p3',autor_user_id:'u-rafael',texto:'No nosso prédio foram uns 45 dias.',criado_em:iso(4*h)},{id:'c2',post_id:'p2',autor_user_id:ME,texto:'Ótima dica!',criado_em:iso(1*h)}],
+    comunidade_reacoes:[{post_id:'p2',user_id:'x',tipo_reacao:'ajudou'},{post_id:'p2',user_id:'y',tipo_reacao:'ajudou'},{post_id:'p2',user_id:ME,tipo_reacao:'salvei'},{post_id:'p1',user_id:'z',tipo_reacao:'inspirou'},{post_id:'p3',user_id:'u-rafael',tipo_reacao:'ajudou'}],
+    comunidade_comentarios:[{id:'c1',post_id:'p3',autor_user_id:'u-rafael',texto:'No nosso prédio foram uns 45 dias.',criado_em:iso(4*h)},{id:'c2',post_id:'p2',autor_user_id:'demo-id',texto:'Ótima dica!',criado_em:iso(1*h)}],
     comunidade_fornecedor_alertas:[],
-    projetos:Q.has('arq')?[]:(Q.has('guide')?[]:[{id:'prj1',email:'voce@guide',nome_cliente:'Lucas Teste',plano:Q.has('semplano')?'':'Completo'}]),
-    briefing_respostas:[{projeto_id:'prj1',dados:{empreendimento:'Reserva Parque',estilo:['japandi','minimalista'],paleta:['noite'],sensacao:['acolhido','em-paz'],_uploads:{'refs-prev':[{url:'assets/o-que-voce-sonhou/genericas/microespacos-abre-1682099953022_v2_450x600.jpg'},{url:'assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp'}]}}}],
-    marcos_pos_chaves:[{projeto_id:'prj1',entrega_chaves_em:'2026-01-01',vistoria_em:'2026-02-01',assembleia_em:'2026-03-01'}],
+    comunidade_notificacoes:[
+      {id:'n1',user_id:'demo-id',tipo:'reacao',ator_id:'u-rafael',post_id:'p3',detalhe:'ajudou',lida:false,criado_em:iso(0.5*h)},
+      {id:'n2',user_id:'demo-id',tipo:'comentario',ator_id:'u-rafael',post_id:'p3',lida:false,criado_em:iso(4*h)},
+      {id:'n3',user_id:'demo-id',tipo:'vizinho_novo',ator_id:'u-marina',lida:false,criado_em:iso(1*d)},
+      {id:'n4',user_id:'demo-id',tipo:'marco',detalhe:'obra',lida:true,criado_em:iso(2*d)},
+      {id:'n5',user_id:'demo-id',tipo:'boas_vindas',lida:true,criado_em:iso(5*d)},
+    ],
+    comunidade_avisos:[],
+    projetos:(Q.has('arq')||ehGuide)?[]:[{id:'prj1',email:'voce@guide',nome_cliente:'Lucas Teixeira',plano:Q.has('semplano')?'':'Completo'}],
+    briefing_respostas:[{projeto_id:'prj1',dados:{empreendimento:'Reserva Parque',estilo:['japandi','minimalista'],paleta:['noite'],sensacao:['acolhido','em-paz'],
+      'mb-1-nome':'Lucas','mb-1-relacao':'','mb-2-relacao':'Cônjuge / parceiro(a)','mb-3-relacao':'Filho(a)','mb-4-especie':'Cachorro',
+      _uploads:{'refs-prev':[{url:IMG},{url:IMG2}]}}}],
+    marcos_pos_chaves:[{projeto_id:'prj1',entrega_chaves_em:'2026-01-01',vistoria_em:'2026-02-01',assembleia_em:'2026-03-01',inicio_reforma_em:'2026-04-01'}],
   };
   window.__db=db; let seq=100;
-  const embed=(nome,r)=>{ const o=Object.assign({},r);
-    if(nome==='comunidade_posts'||nome==='comunidade_comentarios'){ o.autor=db.comunidade_perfis.find(p=>p.user_id===r.autor_user_id)||null; }
-    if(nome==='comunidade_posts'){ o.fornecedor=db.comunidade_fornecedores.find(f=>f.id===r.fornecedor_id)||null; o.produto=db.comunidade_produtos.find(f=>f.id===r.produto_id)||null; }
-    return o; };
+  function embed(nome,r){ const o=Object.assign({},r);
+    if(nome==='comunidade_posts'){ o.autor=db.comunidade_perfis.find(p=>p.user_id===r.autor_user_id)||null; o.fornecedor=db.comunidade_fornecedores.find(f=>f.id===r.fornecedor_id)||null; o.produto=db.comunidade_produtos.find(f=>f.id===r.produto_id)||null; }
+    if(nome==='comunidade_comentarios'){ o.autor=db.comunidade_perfis.find(p=>p.user_id===r.autor_user_id)||null; }
+    if(nome==='comunidade_notificacoes'){ o.ator=db.comunidade_perfis.find(p=>p.user_id===r.ator_id)||null; }
+    return o; }
   function query(nome){
-    const st={op:'select',payload:null,filters:[],order:null,lim:null,single:null,ret:false};
+    const st={op:'select',payload:null,filters:[],order:null,lim:null,single:null,count:false,head:false};
+    const run=()=>{
+      let t=db[nome]||(db[nome]=[]);
+      if(Q.has('nope')&&st.op==='insert'&&nome==='comunidade_perfis') return {data:null,error:{message:'RLS'}};
+      let rows;
+      if(st.op==='insert'||st.op==='upsert'){
+        const arr=[].concat(st.payload).map(p=>Object.assign({},p));
+        arr.forEach(p=>{ if(st.op==='upsert'){ const key=p.user_id!==undefined?'user_id':'id'; const ex=t.find(r=>r[key]===p[key]); if(ex){ Object.assign(ex,p); return; } } if(p.id===undefined) p.id='n'+(seq++); if(p.criado_em===undefined&&/_(posts|comentarios|notificacoes)$/.test(nome)) p.criado_em=new Date().toISOString(); t.push(p); });
+        rows=arr;
+      } else if(st.op==='update'){ rows=t.filter(r=>st.filters.every(f=>f(r))); rows.forEach(r=>Object.assign(r,st.payload)); }
+      else if(st.op==='delete'){ rows=t.filter(r=>st.filters.every(f=>f(r))); rows.forEach(r=>t.splice(t.indexOf(r),1)); }
+      else { rows=t.filter(r=>st.filters.every(f=>f(r))); if(st.order) rows=rows.slice().sort((a,b)=>{ const dir=st.order[1]&&st.order[1].ascending===false?-1:1; return String(a[st.order[0]])<String(b[st.order[0]])?-dir:String(a[st.order[0]])>String(b[st.order[0]])?dir:0; }); if(st.lim!=null) rows=rows.slice(0,st.lim); }
+      const count=rows?rows.length:0;
+      if(st.head) return {data:null,count,error:null};
+      rows=(rows||[]).map(r=>embed(nome,r));
+      if(st.single){ if(st.single==='one'&&!rows.length) return {data:null,error:{message:'0 rows'}}; return {data:rows[0]||null,count,error:null}; }
+      return {data:rows,count,error:null};
+    };
     const api=new Proxy({},{get(_,k){
       if(k==='then') return (res,rej)=>Promise.resolve(run()).then(res,rej);
       return (...a)=>{ switch(k){
-        case 'select': st.ret=true; break;
+        case 'select': st.ret=true; if(a[1]&&a[1].count) st.count=true; if(a[1]&&a[1].head) st.head=true; break;
         case 'insert': st.op='insert'; st.payload=a[0]; break;
+        case 'upsert': st.op='upsert'; st.payload=a[0]; break;
         case 'update': st.op='update'; st.payload=a[0]; break;
         case 'delete': st.op='delete'; break;
         case 'eq': st.filters.push(r=>r[a[0]]===a[1]); break;
         case 'in': st.filters.push(r=>a[1].includes(r[a[0]])); break;
         case 'match': st.filters.push(r=>Object.entries(a[0]).every(([k2,v])=>r[k2]===v)); break;
+        case 'or': break; // paginação por cursor: ignorada no mock
         case 'order': if(!st.order) st.order=a; break;
         case 'limit': st.lim=a[0]; break;
         case 'maybeSingle': st.single='maybe'; break;
         case 'single': st.single='one'; break;
       } return api; };
     }});
-    function run(){
-      const t=db[nome]||(db[nome]=[]);
-      if(Q.has('nope')&&st.op==='insert'&&nome==='comunidade_perfis') return {data:null,error:{message:'RLS'}};
-      let rows;
-      if(st.op==='insert'){ const arr=[].concat(st.payload).map(p=>Object.assign({id:'n'+(seq++),criado_em:new Date().toISOString(),status:'publicado'},p)); arr.forEach(r=>t.push(r)); rows=arr; }
-      else if(st.op==='update'){ rows=t.filter(r=>st.filters.every(f=>f(r))); rows.forEach(r=>Object.assign(r,st.payload)); }
-      else if(st.op==='delete'){ rows=t.filter(r=>st.filters.every(f=>f(r))); rows.forEach(r=>t.splice(t.indexOf(r),1)); }
-      else { rows=t.filter(r=>st.filters.every(f=>f(r))); if(st.order) rows=rows.slice().sort((a,b)=>String(b[st.order[0]])>String(a[st.order[0]])?(st.order[1]&&st.order[1].ascending===false?1:-1):(st.order[1]&&st.order[1].ascending===false?-1:1)); if(st.lim) rows=rows.slice(0,st.lim); }
-      rows=rows.map(r=>embed(nome,r));
-      if(st.single){ if(st.single==='one'&&!rows.length) return {data:null,error:{message:'0 rows'}}; return {data:rows[0]||null,error:null}; }
-      return {data:rows,error:null};
-    }
     return api;
   }
-  const client={ auth:{ getSession:async()=>({data:{session:{user:{id:ME,email:'voce@guide'}}}}), signOut:async()=>({}) }, from:query,
-    storage:{ from:()=>({ upload:async()=>({error:null}), getPublicUrl:()=>({data:{publicUrl:'assets/o-que-voce-sonhou/genericas/imagem_2025-01-06_092758413.webp'}}) }) } };
+  const client={ auth:{ getSession:async()=>({data:{session:{user:{id:ME,email:ehGuide?'guide@guide':'voce@guide'}}}}), signOut:async()=>({}) }, from:query,
+    storage:{ from:()=>({ upload:async()=>({error:null}), getPublicUrl:()=>({data:{publicUrl:IMG}}) }) } };
   window.supabase={ createClient:()=>client };
 })();
 </script>
@@ -408,10 +664,15 @@ if (window.supabase && window.supabase.createClient) sb = window.supabase.create
 
 let usuarioAtual = null, projeto = null, meuPerfil = null, ehGuide = false, semPlano = false;
 let meuEmpreendimento = null, minhaFase = null;
+let meuBriefing = null;            // dados do briefing (sugerir perfil: moradores, estilo, paleta)
+let meusMoradores = null;          // {pessoas:[], pets:[], mostrar}
+let notificacoes = [], naoLidas = 0;
+let minhasEstat = { posts:0, ajudou:0, respostas:0 };   // para selos e "impacto"
 let filtroFase = 'todas';
 let viewAtual = 'feed';
 let feedState = { cursor:null, carregando:false, fim:false };
 let postsPorId = {};   // posts já desenhados (menu ⋯ e "marcar resolvida" usam isso)
+let indState = { tipo:'fornecedor', categoria:null, busca:'', soVizinho:false, posts:[] };
 
 function icons() { if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons(); }
 function ic(nome, cls) { return `<i data-lucide="${nome}" class="${cls||''}"></i>`; }
@@ -533,14 +794,39 @@ async function init(){
   document.documentElement.style.setProperty('--appbar-h', document.querySelector('.appbar').offsetHeight+'px');
 
   const bf = projeto ? await tentar(sb.from('briefing_respostas').select('dados').eq('projeto_id', projeto.id).maybeSingle(), null) : null;
-  meuEmpreendimento = bf && bf.dados ? (bf.dados.empreendimento||null) : null;
+  meuBriefing = bf && bf.dados ? bf.dados : null;
+  meuEmpreendimento = meuBriefing ? (meuBriefing.empreendimento||null) : null;
   if(projeto){ const marcos=await tentar(sb.from('marcos_pos_chaves').select('*').eq('projeto_id', projeto.id).maybeSingle(), null); minhaFase=derivarFase(marcos); }
 
-  renderStories();
+  // moradores (tabela à parte, protegida) + notificações, em paralelo
+  const [mor] = await Promise.all([
+    tentar(sb.from('comunidade_moradores').select('*').eq('user_id', usuarioAtual.id).maybeSingle(), null),
+    carregarNotificacoes(),
+  ]);
+  meusMoradores = mor || { pessoas:[], pets:[], mostrar:false };
+
+  await sincronizarPerfil();   // guarda fase/empreendimento atuais no perfil (achar vizinhos + marco)
+
+  renderFiltro();
+  renderRailDir();
   ligarNav();
   ligarSheet();
+  ligarSino();
+  mostrarBoasVindas();
   await carregarFeed(true);
   icons();
+}
+
+// Mantém no perfil a fase e o empreendimento atuais (sem sobrescrever o que a pessoa editou).
+// Só grava o que mudou — assim o banco só dispara "mudou de fase" quando de fato muda.
+async function sincronizarPerfil(){
+  if(ehGuide || !meuPerfil) return;
+  const patch={};
+  if(minhaFase && meuPerfil.fase_atual !== minhaFase) patch.fase_atual = minhaFase;
+  if(meuEmpreendimento && meuPerfil.empreendimento !== meuEmpreendimento) patch.empreendimento = meuEmpreendimento;
+  if(!Object.keys(patch).length) return;
+  const row = await tentar(sb.from('comunidade_perfis').update(patch).eq('user_id', usuarioAtual.id).select().single(), null);
+  if(row) meuPerfil = row;
 }
 
 // Tela amigável quando a pessoa não pode (ou ainda não pode) usar a Comunidade.
@@ -559,35 +845,108 @@ function telaRestrita(motivo){
 
 function derivarFase(m){ if(!m) return 'chaves'; if(m.inicio_reforma_em) return 'obra'; if(m.assembleia_em) return 'agi'; if(m.vistoria_em||m.revistoria_em) return 'vistoria'; if(m.entrega_chaves_em) return 'chaves'; return 'chaves'; }
 
-// ── Stories de fase ──
-function renderStories(){
-  const el=document.getElementById('stories');
-  const todas=[{id:'todas',nome:'Todas',ic:'layout-grid'},...FASES];
-  el.innerHTML=todas.map(f=>`<button class="story" data-fase="${f.id}" aria-pressed="${f.id===filtroFase}">
-    <span class="story-anel"><span class="story-ic">${ic(f.ic,'ic-md')}</span></span>
-    <span class="story-nome">${esc(f.nome)}</span></button>`).join('');
-  el.querySelectorAll('.story').forEach(s=>s.addEventListener('click',()=>{
-    filtroFase=s.dataset.fase;
-    el.querySelectorAll('.story').forEach(x=>x.setAttribute('aria-pressed', x.dataset.fase===filtroFase));
-    recarregarFeed();
-  }));
+// ── Filtro por fase (ícone + chip; abre uma lista no sheet) ──
+const FASE_SUB = { chaves:'Recebendo as chaves', vistoria:'Vistoriando o apê', agi:'Assembleia / entrega da obra', obra:'Reforma em andamento', morando:'Já estou morando' };
+function renderFiltro(){
+  const bar=document.getElementById('filtro-bar');
+  const nome = filtroFase==='todas' ? null : FASE_NOME[filtroFase];
+  bar.innerHTML = `<button class="filtro-btn" id="filtro-abrir">${ic('sliders-horizontal','ic-sm')} Filtrar <span class="seta">${ic('chevron-down','ic-sm')}</span></button>`
+    + (nome?`<span class="filtro-chip">${ic(faseIc(filtroFase),'ic-sm')} ${esc(nome)} <button id="filtro-limpar" aria-label="Remover filtro">${ic('x','ic-sm')}</button></span>`:'');
+  document.getElementById('filtro-abrir').addEventListener('click', abrirFiltro);
+  const lim=document.getElementById('filtro-limpar'); if(lim) lim.addEventListener('click',()=>{ filtroFase='todas'; renderFiltro(); recarregarFeed(); });
   icons();
 }
+function abrirFiltro(){
+  document.getElementById('sheet-back').classList.remove('on');
+  document.getElementById('sheet-titulo').textContent='Mostrar publicações de';
+  const op=(id,nome,icn,sub,sug)=>`<button class="fase-opcao" data-fase="${id}" aria-pressed="${filtroFase===id}">
+    <span class="fo-ic">${ic(icn,'ic-md')}</span><span class="fo-txt"><span class="fo-nome">${esc(nome)}</span>${sub?`<span class="fo-sub">${esc(sub)}</span>`:''}</span>
+    ${sug?'<span class="fase-sugerida-tag">sua fase</span>':''}<span class="fo-check">${filtroFase===id?ic('check','ic-sm'):''}</span></button>`;
+  let html = op('todas','Todas as fases','layers','O caminho inteiro, de todo mundo',false);
+  FASES.forEach(f=> html+=op(f.id,f.nome,f.ic,FASE_SUB[f.id], f.id===minhaFase && !ehGuide));
+  document.getElementById('sheet-body').innerHTML=html;
+  document.querySelectorAll('#sheet-body .fase-opcao').forEach(b=>b.addEventListener('click',()=>{ filtroFase=b.dataset.fase; fecharSheet(); renderFiltro(); recarregarFeed(); }));
+  icons(); abrirSheet();
+}
 
-// ── Navegação inferior ──
+// ── Navegação (barra de baixo no celular + coluna esquerda no computador) ──
 function ligarNav(){
-  document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.addEventListener('click',()=>trocarView(b.dataset.view)));
+  document.querySelectorAll('.nav-item[data-view], .rail-item[data-view]').forEach(b=>b.addEventListener('click',()=>trocarView(b.dataset.view)));
   document.getElementById('btn-publicar').addEventListener('click', abrirSheetTiles);
+  const rp=document.getElementById('rail-publicar'); if(rp) rp.addEventListener('click', abrirSheetTiles);
 }
 function trocarView(v){
   viewAtual=v;
-  document.querySelectorAll('.nav-item[data-view]').forEach(b=>{ if(b.dataset.view===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.nav-item[data-view], .rail-item[data-view]').forEach(b=>{ if(b.dataset.view===v) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
   document.getElementById('view-feed').hidden = v!=='feed';
   document.getElementById('view-explorar').hidden = v!=='explorar';
   document.getElementById('view-perfil').hidden = v!=='perfil';
   window.scrollTo({top:0});
   if(v==='explorar') carregarExplorar();
   if(v==='perfil') carregarPerfil();
+}
+
+// ═══════════════════════════ NOTIFICAÇÕES (sino) ═══════════════════════════
+const SELECT_NOTIF = '*, ator:comunidade_perfis!comunidade_notificacoes_ator_id_fkey(nome,foto_url,tipo)';
+async function carregarNotificacoes(){
+  notificacoes = await tentar(sb.from('comunidade_notificacoes').select(SELECT_NOTIF).order('criado_em',{ascending:false}).limit(40), []);
+  naoLidas = (notificacoes||[]).filter(n=>!n.lida).length;
+  atualizarBadgeSino();
+  return notificacoes;
+}
+function atualizarBadgeSino(){
+  const txt = naoLidas>9?'9+':String(naoLidas);
+  ['sino-badge','rail-badge'].forEach(id=>{ const b=document.getElementById(id); if(!b) return; b.textContent=txt; b.hidden = naoLidas===0; });
+}
+function nomeAtor(n){ const a=n.ator||{}; return esc(a.tipo==='guide'?'A Guide':(a.nome||'Alguém')); }
+const NOTIF_META = {
+  reacao:        { ic:'heart',          txt:(n)=>`<strong>${nomeAtor(n)}</strong> reagiu à sua publicação` },
+  comentario:    { ic:'message-circle', txt:(n)=>`<strong>${nomeAtor(n)}</strong> comentou na sua publicação` },
+  resposta_guide:{ ic:'shield-check',   txt:( )=>`<strong>A Guide</strong> respondeu a sua publicação` },
+  vizinho_novo:  { ic:'building-2',     txt:(n)=>`<strong>${nomeAtor(n)}</strong> também é do seu condomínio — que tal dar as boas-vindas?` },
+  boas_vindas:   { ic:'sparkles',       txt:( )=>`<strong>Bem-vindo à Comunidade!</strong> Conte um pouco da sua jornada — alguém que vem atrás vai agradecer.` },
+  marco:         { ic:'party-popper',   txt:(n)=>`Você chegou à fase <strong>${esc(FASE_NOME[n.detalhe]||'')}</strong>. Que tal contar como está sendo?` },
+};
+function ligarSino(){
+  const pop=document.getElementById('notif-pop');
+  const rs=document.getElementById('rail-sino');
+  if(rs) rs.addEventListener('click',()=>{ try{ pop.togglePopover(); }catch(e){} });
+  document.getElementById('notif-lertodas').addEventListener('click', marcarTodasLidas);
+  pop.addEventListener('toggle',(e)=>{ if(e.newState==='open'){ renderNotifPanel(); posicionarNotif(); } });
+}
+function posicionarNotif(){
+  const pop=document.getElementById('notif-pop');
+  if(innerWidth<1000){ pop.style.top=''; pop.style.left=''; pop.style.right=''; return; }  // celular usa o CSS
+  const t=document.getElementById('rail-sino')||document.getElementById('sino-btn'); if(!t) return;
+  const r=t.getBoundingClientRect();
+  pop.style.top=(r.bottom+8)+'px'; pop.style.left=r.left+'px'; pop.style.right='auto'; pop.style.width='320px';
+}
+function renderNotifPanel(){
+  const lista=document.getElementById('notif-lista');
+  if(!notificacoes || !notificacoes.length){
+    lista.innerHTML=`<div class="notif-vazio"><div class="vazio-ic">${ic('bell','ic-lg')}</div><div>Sem novidades por enquanto.<br>Quando alguém interagir com você, aparece aqui.</div></div>`; icons(); return;
+  }
+  lista.innerHTML=notificacoes.map(n=>{ const m=NOTIF_META[n.tipo]||NOTIF_META.boas_vindas;
+    return `<button class="notif-item ${n.lida?'':'nao-lida'}" data-notif="${esc(n.id)}" data-tipo="${esc(n.tipo)}" ${n.post_id?`data-post="${esc(n.post_id)}"`:''}>
+      <span class="notif-ic">${ic(m.ic,'ic-sm')}</span>
+      <span class="notif-txt"><span class="notif-corpo">${m.txt(n)}</span><span class="notif-quando">${esc(formatarData(n.criado_em))}</span></span>
+    </button>`; }).join('');
+  lista.querySelectorAll('[data-notif]').forEach(b=>b.addEventListener('click',()=>abrirNotificacao(b.dataset.notif, b.dataset.tipo)));
+  icons();
+}
+async function abrirNotificacao(id, tipo){
+  const n=notificacoes.find(x=>x.id===id);
+  if(n && !n.lida){ n.lida=true; naoLidas=Math.max(0,naoLidas-1); atualizarBadgeSino();
+    sb.from('comunidade_notificacoes').update({lida:true}).eq('id',id).then(()=>{}); }
+  try{ document.getElementById('notif-pop').hidePopover(); }catch(e){}
+  if(tipo==='boas_vindas') return abrirSheetTiles();
+  if(tipo==='marco'){ trocarView('feed'); return abrirSheetTiles(); }
+  trocarView('feed');   // demais: leva ao início (ligar a publicação específica fica para depois)
+}
+async function marcarTodasLidas(){
+  if(!naoLidas) return;
+  notificacoes.forEach(n=>n.lida=true); naoLidas=0; atualizarBadgeSino(); renderNotifPanel();
+  await tentar(sb.from('comunidade_notificacoes').update({lida:true}).eq('user_id',usuarioAtual.id).eq('lida',false), null);
 }
 
 // ═══════════════════════════ FEED ═══════════════════════════
@@ -630,38 +989,346 @@ async function pintarPosts(container, posts){
 function agruparReacoes(rows){ const m={}; (rows||[]).forEach(r=>{ m[r.post_id]=m[r.post_id]||{}; m[r.post_id][r.tipo_reacao]=m[r.post_id][r.tipo_reacao]||{total:0,eu:false}; m[r.post_id][r.tipo_reacao].total++; if(r.user_id===usuarioAtual.id) m[r.post_id][r.tipo_reacao].eu=true; }); return m; }
 function skeletons(n){ return Array.from({length:n}).map(()=>`<div class="sk"><div class="sk-l" style="width:45%"></div><div class="sk-l" style="width:92%"></div><div class="sk-l" style="width:70%"></div></div>`).join(''); }
 
-// ── Explorar (indicações) ──
+// ══════════════ Opções de perfil (rótulos humanos) ══════════════
+const EXP_TEC = [['nenhuma','Nunca mexi em obra'],['basica','Já acompanhei de perto'],['intermediaria','Entendo bem do assunto'],['pro','Sou da área']];
+const EXP_VIV = [['primeira','Minha primeira reforma'],['uma','Já fiz uma'],['varias','Já fiz várias'],['veterano','Perdi a conta']];
+const OBJETIVOS = [['morar','Vou morar'],['alugar','Vou alugar'],['vender','Vou vender'],['outro','Outro']];
+const AJUDA_OPC = ['Vistoria','Marcenaria','Documentação','AGI / assembleia','Obra','Decoração','Mudança','Fornecedores','Financiamento'];
+const MORADOR_TIPOS = [['parceiro','Parceiro(a)'],['filho','Filho(a)'],['pai','Pai / mãe'],['irmao','Irmão / irmã'],['colega','Colega'],['outro','Outro']];
+const PET_TIPOS = [['cachorro','Cachorro'],['gato','Gato'],['passaro','Pássaro'],['outro','Outro pet']];
+const rotulo = (lista,v)=>{ const x=lista.find(i=>i[0]===v); return x?x[1]:''; };
+
+// ══════════════ INDICAÇÕES (ex-Explorar): busca + categoria + condomínio ══════════════
+const IND_CATS = { fornecedor:['Todos',...CATS_FORN], produto:['Todos',...CATS_PRODUTO] };
 let explorarCarregado=false;
 async function carregarExplorar(){
-  if(explorarCarregado) return; explorarCarregado=true;
+  if(!explorarCarregado){ explorarCarregado=true; ligarIndicacoes(); renderIndCats(); }
+  await buscarIndicacoes();
+}
+function ligarIndicacoes(){
+  document.querySelectorAll('#ind-tabs .ind-tab').forEach(b=>b.addEventListener('click',()=>{
+    indState.tipo=b.dataset.ind; indState.categoria=null;
+    document.querySelectorAll('#ind-tabs .ind-tab').forEach(x=>x.setAttribute('aria-selected', x.dataset.ind===indState.tipo));
+    renderIndCats(); buscarIndicacoes();
+  }));
+  const inp=document.getElementById('ind-input');
+  inp.addEventListener('input',()=>{ indState.busca=inp.value.trim().toLowerCase(); clearTimeout(inp._t); inp._t=setTimeout(buscarIndicacoes,220); });
+  const tg=document.getElementById('ind-vizinho-tg');
+  const toggle=()=>{ if(!meuEmpreendimento){ toast('Isso aparece quando seu condomínio estiver no perfil.','info'); return; } indState.soVizinho=!indState.soVizinho; tg.setAttribute('aria-checked',indState.soVizinho); tg.classList.toggle('on',indState.soVizinho); buscarIndicacoes(); };
+  tg.addEventListener('click',toggle); tg.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); toggle(); } });
+}
+function renderIndCats(){
+  const el=document.getElementById('ind-cats'); const cats=IND_CATS[indState.tipo];
+  el.innerHTML=cats.map((c,i)=>`<button class="ind-cat" data-i="${i}" aria-pressed="${(indState.categoria||null)===(i===0?null:c)}">${esc(c)}</button>`).join('');
+  el.querySelectorAll('.ind-cat').forEach((b,i)=>b.addEventListener('click',()=>{ indState.categoria=i===0?null:cats[i]; renderIndCats(); buscarIndicacoes(); }));
+}
+async function buscarIndicacoes(){
   const feed=document.getElementById('feed-explorar'); feed.innerHTML=skeletons(3);
-  const posts=await tentar(sb.from('comunidade_posts').select(SELECT_POST).eq('status','publicado').in('tipo',['fornecedor','produto']).order('criado_em',{ascending:false}).limit(30),[]);
+  let posts=await tentar(sb.from('comunidade_posts').select(SELECT_POST).eq('status','publicado').eq('tipo',indState.tipo).order('criado_em',{ascending:false}).limit(60),[]);
+  posts=(posts||[]).filter(p=>{
+    const ent=indState.tipo==='fornecedor'?(p.fornecedor||{}):(p.produto||{});
+    if(indState.categoria && (ent.categoria||'')!==indState.categoria) return false;
+    if(indState.soVizinho && (p.empreendimento||'')!==meuEmpreendimento) return false;
+    if(indState.busca){ const t=((ent.nome||'')+' '+(ent.categoria||'')+' '+((p.conteudo||{}).texto||'')+' '+(ent.regiao||'')).toLowerCase(); if(!t.includes(indState.busca)) return false; }
+    return true;
+  });
   feed.innerHTML='';
-  if(!posts||!posts.length){ feed.innerHTML=`<div class="vazio"><div class="vazio-ic">${ic('compass','ic-lg')}</div><div class="vazio-titulo">Ainda sem indicações</div><p class="vazio-sub">Quando alguém recomendar um fornecedor ou produto, aparece aqui pra você.</p></div>`; icons(); return; }
+  if(!posts.length){ feed.innerHTML=indVazio(); icons(); return; }
   await pintarPosts(feed, posts);
 }
+function indVazio(){
+  const f=indState.busca||indState.categoria||indState.soVizinho;
+  return `<div class="vazio"><div class="vazio-ic">${ic(indState.tipo==='fornecedor'?'wrench':'shopping-bag','ic-lg')}</div>
+    <div class="vazio-titulo">${f?'Nada com esse filtro':'Ainda sem indicações aqui'}</div>
+    <p class="vazio-sub">${f?'Tente outra categoria ou busca.':'Foi bem atendido por alguém? Indique e ajude seus vizinhos a decidir com segurança.'}</p>
+    <button class="vazio-cta" onclick="abrirSheetTiles()">${ic('plus','ic-sm')} Indicar</button></div>`;
+}
 
-// ── Perfil ──
+// ══════════════ PERFIL completo ══════════════
 let perfilCarregado=false;
+function nomeExibido(){ return ehGuide ? 'Guide' : (meuPerfil && meuPerfil.nome) || (projeto && projeto.nome_cliente) || 'Guider'; }
+function calcProgresso(){
+  const p=meuPerfil||{}, m=meusMoradores||{};
+  const checks=[ !!p.foto_url, !!p.frase, !!p.mostrar_empreendimento || !!p.onboarding_feito, !!p.exp_tecnica, !!p.exp_vivencia, (p.ajuda_com||[]).length>0, (m.pessoas||[]).length>0||(m.pets||[]).length>0 ];
+  const feitos=checks.filter(Boolean).length; return { pct:Math.round(feitos/checks.length*100), feitos, total:checks.length };
+}
+function proximaDica(){
+  const p=meuPerfil||{}, m=meusMoradores||{};
+  if(!p.foto_url) return 'Adicione uma foto — perfis com rosto recebem mais acolhida.';
+  if(!p.frase) return 'Escreva uma frase sobre o seu momento. Ex.: “Primeira reforma, muita ansiedade e muito café”.';
+  if(!p.exp_tecnica||!p.exp_vivencia) return 'Conte sua experiência com obra — ajuda os outros a saber como te apoiar.';
+  if(!(p.ajuda_com||[]).length) return 'Marque no que você pode ajudar. É assim que as conexões acontecem.';
+  if(!(m.pessoas||[]).length && !(m.pets||[]).length) return 'Mostre quem vai morar com você — torna seu perfil mais humano.';
+  return 'Seu perfil está completo. Obrigado por se apresentar à comunidade!';
+}
 async function carregarPerfil(){
+  renderPerfilCabecalho();
+  renderPerfilCorpo();
+  renderRailDir();
+  if(!perfilCarregado){
+    perfilCarregado=true;
+    const feed=document.getElementById('feed-perfil'); feed.innerHTML=skeletons(2);
+    const posts=await tentar(sb.from('comunidade_posts').select(SELECT_POST).eq('autor_user_id',usuarioAtual.id).order('criado_em',{ascending:false}).limit(50),[]);
+    minhasEstat.posts=(posts||[]).filter(p=>p.status==='publicado').length;
+    // estatísticas leves para selos e "impacto"
+    const ids=(posts||[]).map(p=>p.id);
+    const [reacR, respR]=await Promise.all([
+      ids.length?sb.from('comunidade_reacoes').select('id',{count:'exact',head:true}).in('post_id',ids).then(r=>({count:r.count||0})).catch(()=>({count:0})):Promise.resolve({count:0}),
+      sb.from('comunidade_comentarios').select('id',{count:'exact',head:true}).eq('autor_user_id',usuarioAtual.id).then(r=>({count:r.count||0})).catch(()=>({count:0})),
+    ]);
+    minhasEstat.ajudou=(reacR&&reacR.count)||0; minhasEstat.respostas=(respR&&respR.count)||0;
+    renderPerfilCorpo(); renderRailDir();
+    feed.innerHTML='';
+    if(!posts||!posts.length){ feed.innerHTML=`<div class="vazio"><div class="vazio-ic">${ic('feather','ic-lg')}</div><div class="vazio-titulo">Você ainda não publicou</div><p class="vazio-sub">Seu primeiro relato ajuda quem está começando agora. Que tal compartilhar algo?</p><button class="vazio-cta" onclick="abrirSheetTiles()">${ic('plus','ic-sm')} Publicar meu primeiro relato</button></div>`; icons(); return; }
+    await pintarPosts(feed, posts);
+  }
+}
+function renderPerfilCabecalho(){
   const topo=document.getElementById('perfil-topo');
-  const nome = ehGuide ? 'Guide' : (meuPerfil && meuPerfil.nome) || (projeto && projeto.nome_cliente) || 'Guider';
-  const url = meuPerfil && meuPerfil.foto_url ? urlSegura(meuPerfil.foto_url) : '';
-  const meta=[];
-  if(minhaFase && FASE_NOME[minhaFase]) meta.push(`<span class="tag fase">${ic(faseIc(minhaFase),'ic-sm')} ${esc(FASE_NOME[minhaFase])}</span>`);
-  if(meuEmpreendimento) meta.push(`<span class="tag">${ic('building-2','ic-sm')} ${esc(meuEmpreendimento)}</span>`);
-  topo.innerHTML=`<div class="perfil-topo">
-    <div class="perfil-av">${url?`<img src="${esc(url)}" alt="">`:esc(iniciais(nome))}</div>
-    <div><div class="perfil-nome">${esc(nome)} ${ehGuide?'<span class="badge-guide">Guide</span>':`<span class="selo">${ic('badge-check','ic-sm')}</span>`}</div>
-    <div class="perfil-meta">${meta.join('')||'<span style="color:var(--muted2)">Seu perfil na comunidade</span>'}</div></div>
-  </div>`;
+  const p=meuPerfil||{}; const nome=nomeExibido();
+  const url=p.foto_url?urlSegura(p.foto_url):''; const capa=p.capa_url?urlSegura(p.capa_url):'';
+  const editavel=!ehGuide;
+  topo.innerHTML=`
+    <div class="perfil-capa" style="${capa?`background-image:url('${esc(capa)}')`:''}">${editavel?`<button class="perfil-capa-edit" id="btn-capa" aria-label="Trocar capa">${ic('camera','ic-sm')}</button>`:''}</div>
+    <div class="perfil-topo">
+      <div class="perfil-av-wrap"><div class="perfil-av">${url?`<img src="${esc(url)}" alt="">`:esc(iniciais(nome))}</div>${editavel?`<button class="perfil-av-edit" id="btn-foto" aria-label="Trocar foto">${ic('camera','ic-sm')}</button>`:''}</div>
+      <div class="perfil-cab-txt">
+        <div class="perfil-nome">${esc(nome)} ${ehGuide?'<span class="badge-guide">Guide</span>':`<span class="selo" title="Guider verificado">${ic('badge-check','ic-sm')}</span>`}</div>
+        <div class="perfil-meta">${p.fase_atual&&FASE_NOME[p.fase_atual]?`<span class="tag fase">${ic(faseIc(p.fase_atual),'ic-sm')} ${esc(FASE_NOME[p.fase_atual])}</span>`:''}${p.mostrar_empreendimento&&p.empreendimento?`<span class="tag">${ic('building-2','ic-sm')} ${esc(p.empreendimento)}</span>`:''}${p.cidade?`<span class="tag">${ic('map-pin','ic-sm')} ${esc(p.cidade)}</span>`:''}</div>
+        ${p.frase?`<div class="perfil-frase">“${esc(p.frase)}”</div>`:''}
+      </div>
+    </div>
+    ${editavel?`<button class="perfil-editar-btn" id="btn-editar-perfil">${ic('pencil','ic-sm')} Editar perfil</button>`:''}`;
+  if(editavel){
+    document.getElementById('btn-editar-perfil').addEventListener('click', abrirEditorPerfil);
+    document.getElementById('btn-foto').addEventListener('click',()=>escolherImagemPerfil('foto_url'));
+    document.getElementById('btn-capa').addEventListener('click',()=>escolherImagemPerfil('capa_url'));
+  }
   icons();
-  if(perfilCarregado) return; perfilCarregado=true;
-  const feed=document.getElementById('feed-perfil'); feed.innerHTML=skeletons(2);
-  const posts=await tentar(sb.from('comunidade_posts').select(SELECT_POST).eq('autor_user_id',usuarioAtual.id).order('criado_em',{ascending:false}).limit(50),[]);
-  feed.innerHTML='';
-  if(!posts||!posts.length){ feed.innerHTML=`<div class="vazio"><div class="vazio-ic">${ic('feather','ic-lg')}</div><div class="vazio-titulo">Você ainda não publicou</div><p class="vazio-sub">Seu primeiro relato ajuda quem está começando agora. Que tal compartilhar algo?</p><button class="vazio-cta" onclick="abrirSheetTiles()">${ic('plus','ic-sm')} Publicar</button></div>`; icons(); return; }
-  await pintarPosts(feed, posts);
+}
+function renderPerfilCorpo(){
+  if(ehGuide){ document.getElementById('perfil-corpo').innerHTML=`<div class="perfil-secao"><p class="ps-vazio">Perfil institucional da Guide. Aqui a Guide acolhe, publica guias e responde a comunidade.</p></div>`; return; }
+  const p=meuPerfil||{}, m=meusMoradores||{}; const pr=calcProgresso();
+  let html='';
+  // progresso + incentivo
+  html+=`<div class="perfil-progresso"><div class="pp-topo"><strong>Seu perfil</strong><span>${pr.pct}%</span></div>
+    <div class="pp-barra"><div class="pp-fill" style="width:${pr.pct}%"></div></div><div class="pp-dica">${ic('sparkles','ic-sm')} ${esc(proximaDica())}</div></div>`;
+  // jornada
+  html+=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('route','ic-sm')}</span> Minha jornada</div>${jornadaHTML(p.fase_atual)}</div>`;
+  // meu lar
+  const lar=[];
+  if(p.mostrar_empreendimento&&p.empreendimento) lar.push(`<div class="ps-item"><span class="psi-ic">${ic('building-2','ic-sm')}</span> ${esc(p.empreendimento)}</div>`);
+  if(m.mostrar && ((m.pessoas||[]).length||(m.pets||[]).length)){
+    const partes=[...(m.pessoas||[]).map(x=>rotulo(MORADOR_TIPOS,x.tipo)), ...(m.pets||[]).map(x=>rotulo(PET_TIPOS,x.tipo))].filter(Boolean);
+    if(partes.length) lar.push(`<div class="ps-item"><span class="psi-ic">${ic('users','ic-sm')}</span> Moro com: ${esc(partes.join(', '))}</div>`);
+  }
+  if(p.objetivo) lar.push(`<div class="ps-item"><span class="psi-ic">${ic('target','ic-sm')}</span> ${esc(rotulo(OBJETIVOS,p.objetivo))}</div>`);
+  html+=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('home','ic-sm')}</span> Meu lar</div>${lar.join('')||'<p class="ps-vazio">Conte sobre o seu lar no botão “Editar perfil”.</p>'}</div>`;
+  // experiência
+  const exp=[];
+  if(p.exp_tecnica) exp.push(`<div class="ps-item"><span class="psi-ic">${ic('wrench','ic-sm')}</span> ${esc(rotulo(EXP_TEC,p.exp_tecnica))}</div>`);
+  if(p.exp_vivencia) exp.push(`<div class="ps-item"><span class="psi-ic">${ic('history','ic-sm')}</span> ${esc(rotulo(EXP_VIV,p.exp_vivencia))}</div>`);
+  html+=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('hard-hat','ic-sm')}</span> Experiência com obra</div>${exp.join('')||'<p class="ps-vazio">Conte como é sua relação com obra — ajuda a comunidade a te apoiar.</p>'}</div>`;
+  // ajudo / procuro
+  const aj=(p.ajuda_com||[]), pc=(p.procurando||[]);
+  if(aj.length||pc.length){
+    html+=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('hand-heart','ic-sm')}</span> Trocas</div>`;
+    if(aj.length) html+=`<div class="rotulo-campo">Posso ajudar com</div><div class="conquistas">${aj.map(a=>`<span class="conquista">${esc(a)}</span>`).join('')}</div>`;
+    if(pc.length) html+=`<div class="rotulo-campo" style="margin-top:10px">Estou procurando indicação de</div><div class="conquistas">${pc.map(a=>`<span class="conquista cinza">${esc(a)}</span>`).join('')}</div>`;
+    html+=`</div>`;
+  }
+  // impacto + conquistas
+  html+=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('award','ic-sm')}</span> Seu impacto</div>
+    <div style="display:flex;gap:22px;margin-bottom:14px"><div><div class="impacto-num">${minhasEstat.posts}</div><div class="impacto-rot">relatos</div></div><div><div class="impacto-num">${minhasEstat.ajudou}</div><div class="impacto-rot">reações recebidas</div></div><div><div class="impacto-num">${minhasEstat.respostas}</div><div class="impacto-rot">respostas dadas</div></div></div>
+    ${conquistasHTML()}</div>`;
+  document.getElementById('perfil-corpo').innerHTML=html; icons();
+}
+function jornadaHTML(fase){
+  const i=FASES.findIndex(f=>f.id===fase);
+  return `<div class="jornada">${FASES.map((f,idx)=>{ const cls=idx<i?'feita':(idx===i?'atual':''); return `<div class="jor-passo ${cls}"><span class="jor-bola">${ic(f.ic,'ic-sm')}</span><span class="jor-nome">${esc(f.nome)}</span></div>`; }).join('')}</div>`;
+}
+function conquistasHTML(){
+  const e=minhasEstat;
+  const def=[ {t:'Primeiro relato', ok:e.posts>=1, ic:'feather'}, {t:'Voz ativa (5 relatos)', ok:e.posts>=5, ic:'megaphone'}, {t:'Ajudou 10', ok:e.ajudou>=10, ic:'heart'}, {t:'Boa vizinhança (5 respostas)', ok:e.respostas>=5, ic:'messages-square'} ];
+  return `<div class="conquistas">${def.map(c=>`<span class="conquista ${c.ok?'':'cinza'}">${ic(c.ok?c.ic:'lock','ic-sm')} ${esc(c.t)}</span>`).join('')}</div>`;
+}
+
+// ── Sugerir "quem mora comigo" a partir do briefing (só o tipo, nunca nome/idade) ──
+function moradoresDoBriefing(){
+  const d=meuBriefing||{}; const membros={};
+  Object.keys(d).forEach(k=>{ const mm=k.match(/^mb-(\d+)-(.+)$/); if(mm){ (membros[mm[1]]=membros[mm[1]]||{})[mm[2]]=d[k]; } });
+  const pessoas=[], pets=[]; let humanos=0;
+  Object.keys(membros).sort((a,b)=>(+a)-(+b)).forEach(id=>{
+    const mb=membros[id]; const ehPet=!!(mb.especie||mb.porte||mb.raca);
+    if(ehPet){ const e=(mb.especie||'').toLowerCase(); pets.push({tipo: e.includes('cach')?'cachorro':e.includes('gat')?'gato':(e.includes('ass')?'passaro':'outro')}); }
+    else { humanos++; if(humanos===1) return; // o primeiro humano é a própria pessoa
+      const r=(mb.relacao||'').toLowerCase(); let tipo='outro';
+      if(r.includes('njuge')||r.includes('parc')) tipo='parceiro'; else if(r.includes('filho')) tipo='filho';
+      else if(r.includes('pai')||r.includes('mãe')||r.includes('mae')) tipo='pai'; else if(r.includes('irm')) tipo='irmao';
+      else if(r.includes('colega')||r.includes('room')) tipo='colega';
+      pessoas.push({tipo}); }
+  });
+  return { pessoas, pets };
+}
+
+// ── Editor de perfil (abre no sheet) ──
+let edPerfil=null, edMor=null;
+function abrirEditorPerfil(){
+  const p=meuPerfil||{};
+  edPerfil={ frase:p.frase||'', cidade:p.cidade||'', objetivo:p.objetivo||null, exp_tecnica:p.exp_tecnica||null, exp_vivencia:p.exp_vivencia||null,
+    ajuda_com:[...(p.ajuda_com||[])], procurando:[...(p.procurando||[])], mostrar_empreendimento:!!p.mostrar_empreendimento, mostrar_estilo:!!p.mostrar_estilo };
+  const m=meusMoradores||{pessoas:[],pets:[],mostrar:false};
+  edMor={ pessoas:[...(m.pessoas||[])], pets:[...(m.pets||[])], mostrar:!!m.mostrar, _temBanco:!!(m.pessoas||m.pets) };
+  // se nunca preencheu, sugere do briefing
+  if(!edMor.pessoas.length && !edMor.pets.length){ const sug=moradoresDoBriefing(); if(sug.pessoas.length||sug.pets.length){ edMor.pessoas=sug.pessoas; edMor.pets=sug.pets; edMor._sugerido=true; } }
+  document.getElementById('sheet-back').classList.remove('on');
+  document.getElementById('sheet-titulo').textContent='Editar perfil';
+  renderEditorPerfil(); abrirSheet();
+}
+function segHTML(campo, opcoes){ return `<div class="seg" data-seg="${campo}">${opcoes.map(o=>`<button type="button" class="seg-btn" data-val="${esc(o[0])}" aria-pressed="${edPerfil[campo]===o[0]}">${esc(o[1])}</button>`).join('')}</div>`; }
+function multiHTML(campo, opcoes){ return `<div class="multi" data-multi="${campo}">${opcoes.map(o=>`<button type="button" class="multi-chip" data-val="${esc(o)}" aria-pressed="${edPerfil[campo].includes(o)}"><span class="mc-check">${ic('check','ic-sm')}</span>${esc(o)}</button>`).join('')}</div>`; }
+function toggleHTML(id, nome, por, ligado){ return `<div class="toggle-linha"><div class="tl-txt"><div class="tl-nome">${esc(nome)}</div><div class="tl-por">${por}</div></div><button type="button" class="toggle" id="${id}" role="switch" aria-checked="${ligado}" aria-pressed="${ligado}"></button></div>`; }
+function moradoresEditorHTML(){
+  const chip=(lista,arr,tipo,i)=>`<span class="morador-chip">${esc(rotulo(lista,arr[i].tipo))}<button type="button" data-rem-mor="${tipo}:${i}" aria-label="Remover">${ic('x','ic-sm')}</button></span>`;
+  const atuais=[...edMor.pessoas.map((x,i)=>chip(MORADOR_TIPOS,edMor.pessoas,'p',i)), ...edMor.pets.map((x,i)=>chip(PET_TIPOS,edMor.pets,'a',i))].join('');
+  const addP=MORADOR_TIPOS.map(o=>`<button type="button" class="morador-chip add-morador" data-add-mor="p:${o[0]}">${ic('plus','ic-sm')} ${esc(o[1])}</button>`).join('');
+  const addA=PET_TIPOS.map(o=>`<button type="button" class="morador-chip add-morador" data-add-mor="a:${o[0]}">${ic('plus','ic-sm')} ${esc(o[1])}</button>`).join('');
+  return `${edMor._sugerido?`<div class="pp-dica" style="margin:0 0 8px">${ic('sparkles','ic-sm')} Sugerimos a partir do seu briefing — ajuste como quiser.</div>`:''}
+    <div class="ed-moradores">${atuais||'<span class="ps-vazio">Ninguém adicionado ainda.</span>'}</div>
+    <div class="rotulo-campo" style="margin-top:12px">Adicionar pessoa</div><div class="ed-moradores">${addP}</div>
+    <div class="rotulo-campo" style="margin-top:10px">Adicionar pet</div><div class="ed-moradores">${addA}</div>`;
+}
+function renderEditorPerfil(){
+  const body=document.getElementById('sheet-body');
+  body.innerHTML=`<form id="form-perfil">
+    <div class="ed-grupo"><div class="ed-grupo-tit">Uma frase sua</div><div class="ed-grupo-sub">Como você resumiria o seu momento? Ex.: “Primeira reforma, muita ansiedade e muito café”.</div>
+      <textarea class="txa" id="ed-frase" maxlength="140" placeholder="Escreva com as suas palavras...">${esc(edPerfil.frase)}</textarea><div class="contador" id="ed-frase-cont"></div></div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Cidade ou bairro <span class="opt" style="color:var(--muted2)">(opcional)</span></div>
+      <input class="inp" id="ed-cidade" type="text" maxlength="60" placeholder="Ex.: Zona Sul, SP" value="${esc(edPerfil.cidade)}"></div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Qual seu objetivo com o imóvel?</div>${segHTML('objetivo',OBJETIVOS)}</div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Sua experiência com obra</div><div class="ed-grupo-sub">Ajuda os outros a saber como te apoiar — e acolhe quem está começando.</div>
+      <div class="rotulo-campo">Parte técnica</div>${segHTML('exp_tecnica',EXP_TEC)}
+      <div class="rotulo-campo" style="margin-top:12px">Vivência</div>${segHTML('exp_vivencia',EXP_VIV)}</div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Posso ajudar com</div><div class="ed-grupo-sub">É assim que as conexões acontecem. Escolha o que você já se sente à vontade para trocar.</div>${multiHTML('ajuda_com',AJUDA_OPC)}</div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Estou procurando indicação de</div><div class="ed-grupo-sub">Diga onde precisa de ajuda — alguém por perto pode ter a resposta.</div>${multiHTML('procurando',AJUDA_OPC)}</div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Meu lar</div>
+      ${toggleHTML('tg-empreend','Mostrar meu condomínio', 'Vale a pena: você encontra vizinhos do mesmo prédio, descobre quem já reformou a mesma planta, acha fornecedores que já atuam aí e combina a assembleia com quem está na mesma fase.', edPerfil.mostrar_empreendimento)}
+      ${meuEmpreendimento?`<div class="pp-dica" style="margin-top:2px">${ic('building-2','ic-sm')} Seu condomínio: <strong style="color:var(--off)">${esc(meuEmpreendimento)}</strong></div>`:`<div class="pp-dica" style="margin-top:2px">Seu condomínio aparece quando estiver no briefing.</div>`}
+    </div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Quem mora com você</div><div class="ed-grupo-sub">Guardamos só o tipo (parceiro, filho, pet...), nunca nomes ou idades. Torna seu perfil mais humano e aproxima quem vive momentos parecidos.</div>
+      <div id="ed-moradores-box">${moradoresEditorHTML()}</div>
+      ${toggleHTML('tg-moradores','Mostrar quem mora comigo', 'Fica escondido de todos até você ligar aqui.', edMor.mostrar)}</div>
+
+    <div class="ed-grupo"><div class="ed-grupo-tit">Meu estilo</div>
+      ${toggleHTML('tg-estilo','Mostrar meu estilo e paleta', 'Puxado do seu briefing — mostra a cara do projeto que você sonhou.', edPerfil.mostrar_estilo)}</div>
+
+    <button type="submit" class="publicar-btn">${ic('check','ic-sm')} Salvar perfil</button>
+  </form>`;
+  ligarEditorPerfil(); icons();
+}
+function ligarEditorPerfil(){
+  const root=document.getElementById('sheet-body');
+  const fr=document.getElementById('ed-frase'); const frc=document.getElementById('ed-frase-cont'); const upd=()=>frc.textContent=`${fr.value.length}/140`; fr.addEventListener('input',()=>{ edPerfil.frase=fr.value; upd(); }); upd();
+  document.getElementById('ed-cidade').addEventListener('input',e=>edPerfil.cidade=e.target.value);
+  root.querySelectorAll('[data-seg]').forEach(g=>g.querySelectorAll('.seg-btn').forEach(b=>b.addEventListener('click',()=>{
+    const campo=g.dataset.seg; const novo = edPerfil[campo]===b.dataset.val ? null : b.dataset.val; edPerfil[campo]=novo;
+    g.querySelectorAll('.seg-btn').forEach(x=>x.setAttribute('aria-pressed', x.dataset.val===novo)); })));
+  root.querySelectorAll('[data-multi]').forEach(g=>g.querySelectorAll('.multi-chip').forEach(b=>b.addEventListener('click',()=>{
+    const campo=g.dataset.multi, v=b.dataset.val, arr=edPerfil[campo], i=arr.indexOf(v);
+    if(i>=0) arr.splice(i,1); else arr.push(v); b.setAttribute('aria-pressed', i<0); })));
+  ligarToggle('tg-empreend', v=>edPerfil.mostrar_empreendimento=v);
+  ligarToggle('tg-estilo', v=>edPerfil.mostrar_estilo=v);
+  ligarToggle('tg-moradores', v=>edMor.mostrar=v);
+  ligarMoradoresBox();
+  document.getElementById('form-perfil').addEventListener('submit',e=>{ e.preventDefault(); salvarPerfil(); });
+}
+function ligarToggle(id, cb){ const t=document.getElementById(id); if(!t) return; const flip=()=>{ const v=t.getAttribute('aria-checked')!=='true'; t.setAttribute('aria-checked',v); t.setAttribute('aria-pressed',v); cb(v); }; t.addEventListener('click',flip); }
+function ligarMoradoresBox(){
+  const box=document.getElementById('ed-moradores-box');
+  box.querySelectorAll('[data-add-mor]').forEach(b=>b.addEventListener('click',()=>{ const [t,tipo]=b.dataset.addMor.split(':'); (t==='p'?edMor.pessoas:edMor.pets).push({tipo}); edMor._sugerido=false; box.innerHTML=moradoresEditorHTML(); ligarMoradoresBox(); icons(); }));
+  box.querySelectorAll('[data-rem-mor]').forEach(b=>b.addEventListener('click',()=>{ const [t,i]=b.dataset.remMor.split(':'); (t==='p'?edMor.pessoas:edMor.pets).splice(+i,1); edMor._sugerido=false; box.innerHTML=moradoresEditorHTML(); ligarMoradoresBox(); icons(); }));
+}
+async function salvarPerfil(){
+  const btn=document.querySelector('#form-perfil .publicar-btn'); btn.disabled=true; btn.innerHTML=ic('loader','ic-sm')+' Salvando...'; icons();
+  const patch={ frase:edPerfil.frase.trim()||null, cidade:edPerfil.cidade.trim()||null, objetivo:edPerfil.objetivo, exp_tecnica:edPerfil.exp_tecnica, exp_vivencia:edPerfil.exp_vivencia,
+    ajuda_com:edPerfil.ajuda_com, procurando:edPerfil.procurando, mostrar_empreendimento:edPerfil.mostrar_empreendimento, mostrar_estilo:edPerfil.mostrar_estilo, onboarding_feito:true };
+  const row=await tentar(sb.from('comunidade_perfis').update(patch).eq('user_id',usuarioAtual.id).select().single(), null);
+  if(!row){ btn.disabled=false; btn.innerHTML=ic('check','ic-sm')+' Salvar perfil'; icons(); toast('Não foi possível salvar.','alert-triangle'); return; }
+  meuPerfil=row;
+  const temMor = edMor.pessoas.length||edMor.pets.length;
+  if(temMor || edMor._temBanco){
+    const mrow=await tentar(sb.from('comunidade_moradores').upsert({ user_id:usuarioAtual.id, pessoas:edMor.pessoas, pets:edMor.pets, mostrar:edMor.mostrar, atualizado_em:new Date().toISOString() }).select().single(), null);
+    meusMoradores = mrow || { pessoas:edMor.pessoas, pets:edMor.pets, mostrar:edMor.mostrar };
+  }
+  fecharSheet(); toast('Perfil atualizado.'); limparBoasVindas();
+  renderPerfilCabecalho(); renderPerfilCorpo(); renderRailDir();
+}
+
+// ── Foto de perfil / capa ──
+async function imagemParaJpeg(file, max){
+  const bmp=await createImageBitmap(file); let {width:w,height:h}=bmp;
+  if(w>max||h>max){ const r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+  const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(bmp,0,0,w,h); bmp.close&&bmp.close();
+  return await new Promise(res=>cv.toBlob(res,'image/jpeg',0.85));
+}
+function escolherImagemPerfil(campo){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.addEventListener('change', async ()=>{
+    const file=inp.files[0]; if(!file||!file.type.startsWith('image/')) return;
+    toast('Enviando foto...','loader');
+    try{
+      const blob=await imagemParaJpeg(file, campo==='capa_url'?1600:800);
+      const path=`comunidade/${usuarioAtual.id}/perfil-${campo==='capa_url'?'capa':'foto'}-${Date.now()}.jpg`;
+      const {error}=await sb.storage.from(BUCKET).upload(path, blob, {contentType:'image/jpeg'});
+      if(error){ console.error(error); toast('Não foi possível enviar a foto.','alert-triangle'); return; }
+      const url=sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+      const row=await tentar(sb.from('comunidade_perfis').update({[campo]:url}).eq('user_id',usuarioAtual.id).select().single(), null);
+      if(row){ meuPerfil=row; renderPerfilCabecalho(); renderRailDir(); toast('Foto atualizada.'); }
+    }catch(e){ console.error(e); toast('Não foi possível processar a imagem.','alert-triangle'); }
+  });
+  inp.click();
+}
+
+// ── Boas-vindas / onboarding (gentil, não bloqueia) ──
+function mostrarBoasVindas(){
+  if(ehGuide) return;
+  const slot=document.getElementById('boas-vindas-slot');
+  if(meuPerfil && meuPerfil.onboarding_feito){ slot.innerHTML=''; return; }
+  slot.innerHTML=`<div class="boas-card">
+    <div class="boas-titulo"><span class="bt-ic">${ic('hand-heart','ic-md')}</span> Bem-vindo à Comunidade</div>
+    <div class="boas-txt">Aqui a Guide acolhe e os Guiders se ajudam. Monte seu perfil em 1 minuto para encontrar vizinhos e trocar experiências — ou só comece a explorar.</div>
+    <div class="boas-acoes"><button class="vazio-cta" id="bv-perfil" style="margin:0">${ic('user','ic-sm')} Completar meu perfil</button>
+      <button class="filtro-btn" id="bv-depois">Agora não</button></div></div>`;
+  document.getElementById('bv-perfil').addEventListener('click',()=>{ trocarView('perfil'); setTimeout(abrirEditorPerfil,60); });
+  document.getElementById('bv-depois').addEventListener('click', limparBoasVindas);
+  icons();
+}
+function limparBoasVindas(){ const s=document.getElementById('boas-vindas-slot'); if(s) s.innerHTML=''; }
+
+// ── Coluna direita (computador): resumo do perfil + cuidados ──
+function renderRailDir(){
+  const el=document.getElementById('raildir'); if(!el) return;
+  if(ehGuide){ el.innerHTML=`<div class="perfil-secao"><div class="ps-titulo"><span class="ps-ic">${ic('shield-check','ic-sm')}</span> Guide</div><p class="ps-vazio">Perfil institucional da Guide.</p></div>`; icons(); return; }
+  const pr=calcProgresso();
+  el.innerHTML=`
+    <div class="railtit">Seu perfil</div>
+    <div class="perfil-progresso"><div class="pp-topo"><strong>${esc(nomeExibido())}</strong><span>${pr.pct}%</span></div>
+      <div class="pp-barra"><div class="pp-fill" style="width:${pr.pct}%"></div></div>
+      <div class="pp-dica">${ic('sparkles','ic-sm')} ${esc(proximaDica())}</div>
+      <button class="filtro-btn" id="rd-editar" style="margin-top:12px;width:100%;justify-content:center">${ic('pencil','ic-sm')} Editar perfil</button></div>
+    <div class="railtit">Sua jornada</div>
+    <div class="perfil-secao">${jornadaHTML(meuPerfil&&meuPerfil.fase_atual)}</div>
+    <div class="railtit">Como funciona aqui</div>
+    <div class="perfil-secao"><div class="ps-item"><span class="psi-ic">${ic('heart','ic-sm')}</span> A gente só recomenda quem foi bom.</div><div class="ps-item"><span class="psi-ic">${ic('shield','ic-sm')}</span> Problemas com fornecedor? Conte à Guide em privado.</div><div class="ps-item"><span class="psi-ic">${ic('users','ic-sm')}</span> Todo Guider está em algum ponto do mesmo caminho.</div></div>`;
+  const ed=document.getElementById('rd-editar'); if(ed) ed.addEventListener('click',()=>{ trocarView('perfil'); setTimeout(abrirEditorPerfil,60); });
+  icons();
 }
 
 // ═══════════════════════ RENDER DE POST ═══════════════════════
@@ -931,7 +1598,7 @@ async function publicar(k){
     fecharSheet(); toast('Publicado. Obrigado por compartilhar.'); depoisDePublicar();
   }catch(e){ console.error(e); toast(e&&e.message==='foto'?'Não foi possível enviar a foto. Tente de novo.':'Algo deu errado. Tente de novo.','alert-triangle'); btn.disabled=false; btn.innerHTML=rotuloBtn; icons(); }
 }
-function depoisDePublicar(){ filtroFase='todas'; renderStories(); explorarCarregado=false; perfilCarregado=false; if(viewAtual!=='feed') trocarView('feed'); recarregarFeed(); }
+function depoisDePublicar(){ filtroFase='todas'; renderFiltro(); explorarCarregado=false; perfilCarregado=false; minhasEstat.posts++; if(viewAtual!=='feed') trocarView('feed'); recarregarFeed(); }
 
 async function upsertFornecedor(){
   const nome=val('forn_nome'), categoria=val('forn_categoria'), nomeNorm=nome.toLowerCase().trim();
