@@ -178,6 +178,12 @@ html, body { background: var(--black); color: var(--off); font-family: 'Outfit',
 .solic-btn:hover { border-color: var(--gold); color: var(--gold); }
 .solic-btn.ok { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #12100a; border: none; font-weight: 600; }
 </style>
+<style>
+/* cabeçalho compartilhado do painel fica acima da barra de ferramentas do projeto */
+.top-bar{ top: 92px !important; }
+.main{ padding-top: 190px !important; }
+@media (max-width:600px){ .top-bar{ top: 118px !important; } .main{ padding-top: 230px !important; } }
+</style>
 </head>
 <body>
 <canvas id="bg-canvas"></canvas>
@@ -1273,5 +1279,6 @@ function mostrarToast(msg, tipo) {
 
 inicializar();
 </script>
+<script src="/admin-header.js" data-keep-topbar="true"></script>
 </body>
 </html>
