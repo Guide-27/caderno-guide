@@ -452,8 +452,9 @@ body.restrito .app { padding-bottom:24px; }
   .rail-logo img { height:42px; }
   .rail-logo .brand { font-size:var(--fs-xl); }
   .slogan { display:none; }   /* no computador o slogan vai para a cápsula da esquerda */
-  .rail-slogan { display:flex; gap:10px; align-items:stretch; margin:0 8px 18px; padding:12px 14px; border:1px solid var(--gold-mid); background:var(--gold-soft); border-radius:var(--r-md); font-family:'Cormorant Garamond',serif; font-style:italic; font-size:var(--fs-md); line-height:1.35; color:var(--gold-light); }
-  .rs-traco { width:3px; border-radius:2px; background:linear-gradient(var(--gold-light),var(--gold)); flex-shrink:0; }
+  /* slogan clean: sem caixa, sem serifa/itálico — texto simples com um traço fino */
+  .rail-slogan { display:flex; gap:11px; align-items:flex-start; margin:2px 14px 22px; padding:0; border:none; background:none; font-family:'Sora',sans-serif; font-weight:400; font-size:var(--fs-sm); line-height:1.5; color:var(--muted); }
+  .rs-traco { width:2px; align-self:stretch; border-radius:2px; background:var(--gold); opacity:.65; flex-shrink:0; }
   .rail-nav { display:flex; flex-direction:column; gap:4px; }
   .rail-item { display:flex; align-items:center; gap:14px; width:100%; text-align:left; background:none; border:none; border-radius:var(--r-md); padding:13px 14px; color:var(--off); font-size:var(--fs-md); font-family:'Sora',sans-serif; font-weight:500; transition:.15s; text-decoration:none; }
   .rail-item:hover { background:var(--surface-2); }
