@@ -297,7 +297,7 @@ body.restrito .app { padding-bottom:24px; }
 /* ── FILTRO DE FASE por ícone (substitui os "stories") ── */
 /* barra de filtro: sem faixa de fundo (que criava o retângulo de cantos quadrados);
    só o botão arredondado flutua. Fica colada ao topo ao rolar. */
-.filtro-bar { display:flex; align-items:center; gap:8px; padding:10px 12px; position:sticky; top:var(--appbar-h,62px); z-index:50; }
+.filtro-bar { display:flex; align-items:center; gap:8px; padding:10px 12px; }
 .filtro-btn { display:inline-flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:9px 15px; color:var(--off); font-size:var(--fs-sm); font-family:inherit; }
 .filtro-btn:hover { border-color:var(--gold-mid); }
 .filtro-btn .seta { color:var(--muted); }
@@ -405,7 +405,7 @@ body.restrito .app { padding-bottom:24px; }
 .add-morador { border-style:dashed; color:var(--muted); }
 
 /* ── INDICAÇÕES (ex-Explorar): busca + categorias + só do meu condomínio ── */
-.ind-controles { position:sticky; top:var(--appbar-h,62px); z-index:40; padding:10px 12px; background:linear-gradient(to bottom, var(--glass), transparent); }
+.ind-controles { padding:10px 12px; }
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .ind-controles{ backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); } }
 .ind-busca { display:flex; align-items:center; gap:9px; background:var(--surface); border:1px solid var(--border2); border-radius:var(--r-pill); padding:10px 15px; }
 .ind-busca input { flex:1; background:none; border:none; color:var(--off); font-family:inherit; font-size:var(--fs-base); }
@@ -435,12 +435,13 @@ body.restrito .app { padding-bottom:24px; }
 #view-notif .notif-lista { padding:8px 12px; }
 #view-notif .notif-item { border:1px solid var(--border2); margin-bottom:9px; padding:13px 14px; }
 @media (min-width:1000px){
-  /* A PÁGINA rola naturalmente (a roda do mouse funciona em qualquer lugar).
-     As colunas laterais ficam fixas (sticky) e, se forem altas, rolam por conta. */
-  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:start; max-width:1240px; margin:0 auto; padding:20px; }
-  /* sem overscroll-behavior:contain → quando a lateral chega ao fim (ou nem rola),
-     a roda do mouse "passa" e rola a página normalmente */
-  .railesq, .raildir { display:block; position:sticky; top:20px; align-self:start; max-height:calc(100dvh - 40px); overflow-y:auto; }
+  /* Cada coluna rola 100% por conta própria: a roda do mouse rola só a coluna
+     sob o cursor (overscroll:contain impede "vazar" para as vizinhas). A página
+     em si não rola. */
+  html, body { height:100%; overflow:hidden; }
+  .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:stretch; max-width:1240px; height:100dvh; margin:0 auto; padding:20px; }
+  .railesq, .app, .raildir { height:100%; overflow-y:auto; overscroll-behavior:contain; }
+  .railesq, .raildir { display:block; }
   .app { width:100%; padding-bottom:40px; box-shadow:none; }
   .bottomnav { display:none; }
   .appbar { display:none; }           /* no desktop a marca/sino ficam na coluna esquerda */
@@ -468,7 +469,6 @@ body.restrito .app { padding-bottom:24px; }
   .raildir .perfil-progresso, .raildir .perfil-secao { margin:0 0 14px; }
   .railtit { font-family:'Sora',sans-serif; font-weight:600; font-size:var(--fs-sm); color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin:0 2px 10px; }
 }
-@media (min-width:1000px){ .filtro-bar, .ind-controles { top:0; } }
 </style>
 </head>
 <body>
