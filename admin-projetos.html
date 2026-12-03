@@ -91,6 +91,7 @@ html, body { background: var(--black); color: var(--off); font-family: 'Outfit',
     <button class="btn-logout btn-notif" id="btn-notif" style="display:none" title="Notificações" onclick="window.location.href='/admin-dono#notificacoes'">🔔 Notificações</button>
     <button class="btn-logout" id="btn-admin" style="display:none" onclick="window.location.href='/admin-dono'">Administração</button>
     <button class="btn-logout" id="btn-atendimento" style="display:none" onclick="window.location.href='/admin-atendimento'">Atendimento</button>
+    <button class="btn-logout" id="btn-comunidade" style="display:none" onclick="window.location.href='/comunidade'">Comunidade</button>
     <button class="btn-logout" onclick="window.location.href='/admin-fornecedores'">Fornecedores</button>
     <button class="btn-logout" onclick="fazerLogout()">Sair</button>
   </div>
@@ -154,6 +155,8 @@ async function inicializar() {
   const DONOS = ['lucas_montre@hotmail.com', 'lucas.2002louenco@gmail.com'];
   if (DONOS.includes((email||'').toLowerCase())) {
     document.getElementById('btn-admin').style.display = '';
+    // acesso da Guide (mediadora) à Comunidade — moderar, responder, postar como Guide
+    const btnCom = document.getElementById('btn-comunidade'); if (btnCom) btnCom.style.display = '';
     // sininho de notificações — pedidos de cancelamento / troca em aberto
     const btnNotif = document.getElementById('btn-notif');
     if (btnNotif) {

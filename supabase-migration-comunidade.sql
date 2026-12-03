@@ -51,10 +51,13 @@ $$;
 -- Porta de entrada da comunidade: é Guider OU equipe Guide, e NUNCA arquiteto
 -- (cinto-e-suspensório: se alguém for cliente E arquiteto, o arquiteto vence e
 -- é barrado, protegendo o dado social do cliente do concorrente).
+-- A equipe Guide (mediadora) entra SEMPRE, mesmo que também seja arquiteto no
+-- sistema (as contas do painel admin são arquitetos). Um arquiteto que NÃO é da
+-- equipe Guide continua barrado — protege o dado social do cliente do concorrente.
 create or replace function private.pode_ver_comunidade()
 returns boolean language sql stable security definer set search_path = '' as $$
-  select (private.is_guider() or private.is_guide_team())
-     and not private.is_arquiteto();
+  select private.is_guide_team()
+      or (private.is_guider() and not private.is_arquiteto());
 $$;
 
 -- projeto_id do Guider atual (para snapshot de empreendimento/autoria).

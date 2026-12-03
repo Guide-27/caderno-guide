@@ -729,6 +729,11 @@ async function init(){
   if(semPlano){ telaRestrita('plano'); return; }
   if(!meuPerfil){ telaRestrita('preparo'); return; }
   document.documentElement.style.setProperty('--appbar-h', document.querySelector('.appbar').offsetHeight+'px');
+  // Guide (mediadora) vem do painel admin — o "voltar" leva de volta ao painel, não ao projeto do cliente
+  if(ehGuide){
+    document.querySelectorAll('a.appbar-btn, a.rail-voltar').forEach(a=>a.setAttribute('href','/admin-projetos'));
+    const rv=document.querySelector('.rail-voltar'); if(rv) rv.innerHTML = ic('arrow-left','ic-sm')+' Voltar ao painel';
+  }
 
   const bf = projeto ? await tentar(sb.from('briefing_respostas').select('dados').eq('projeto_id', projeto.id).maybeSingle(), null) : null;
   meuBriefing = bf && bf.dados ? bf.dados : null;
