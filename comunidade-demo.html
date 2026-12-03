@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Demonstração — Comunidade Guide</title>
 <meta name="robots" content="noindex, nofollow">
+<style>@media(min-width:1000px){.shell{height:calc(100dvh - 34px)}}</style>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Sora:wght@400;500;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 /* ═══ Comunidade Guide — app social. Paleta e fontes do painel (identidade
@@ -442,7 +443,7 @@ body.restrito .app { padding-bottom:24px; }
   html, body { height:100%; overflow:hidden; }
   .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:stretch; max-width:1240px; height:100dvh; margin:0 auto; padding:20px; }
   .railesq, .app, .raildir { height:100%; overflow-y:auto; overscroll-behavior:contain; }
-  .railesq, .raildir { display:block; }
+  .railesq, .raildir { display:block; padding-bottom:28px; }   /* folga para a última cápsula aparecer inteira */
   .app { width:100%; padding-bottom:40px; box-shadow:none; }
   .bottomnav { display:none; }
   .appbar { display:none; }           /* no desktop a marca/sino ficam na coluna esquerda */
@@ -478,7 +479,7 @@ body.restrito .app { padding-bottom:24px; }
 <div class="bg-breath"></div>
 <div class="noise"></div>
 
-<div style="padding:7px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;position:relative;z-index:3">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
+<div style="height:34px;box-sizing:border-box;padding:8px 14px;font-size:11px;text-align:center;color:#1a1509;background:linear-gradient(140deg,#e2b93b,#C9A227);font-family:Sora,sans-serif;font-weight:600;position:relative;z-index:3">DEMONSTRAÇÃO · dados de exemplo, nada aqui é real</div>
 <div class="shell">
 
   <!-- COLUNA ESQUERDA (só no computador) -->
