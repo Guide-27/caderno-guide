@@ -443,8 +443,10 @@ body.restrito .app { padding-bottom:24px; }
   html, body { height:100%; overflow:hidden; }
   .shell { display:grid; grid-template-columns:260px minmax(0,1fr) 300px; gap:24px; align-items:stretch; max-width:1240px; height:100dvh; margin:0 auto; padding:20px; }
   .railesq, .app, .raildir { height:100%; overflow-y:auto; overscroll-behavior:contain; }
-  .railesq, .raildir { display:block; padding-bottom:28px; }   /* folga para a última cápsula aparecer inteira */
-  .app { width:100%; padding-bottom:40px; box-shadow:none; }
+  /* folga generosa (~3cm) no fim de cada coluna: ao terminar a rolagem, o último
+     card sobe e aparece o fundo abaixo dele, sem parar colado na borda de baixo */
+  .railesq, .raildir { display:block; padding-bottom:110px; }
+  .app { width:100%; padding-bottom:110px; box-shadow:none; }
   .bottomnav { display:none; }
   .appbar { display:none; }           /* no desktop a marca/sino ficam na coluna esquerda */
   .slogan { margin-top:4px; }
